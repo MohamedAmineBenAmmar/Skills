@@ -1,0 +1,4 @@
+interface:
+  display_name: "Create Agent Context"
+  short_description: "Scaffold and fill the agent-context folder"
+  default_prompt: "Use $create-agent-context to set up agent context for this repository."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Update Agent Context"
+  short_description: "Keep agent context in sync with code and decisions"
+  default_prompt: "Use $update-agent-context to reconcile the agent context with our changes and decisions."
