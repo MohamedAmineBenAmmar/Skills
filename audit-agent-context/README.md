@@ -1,0 +1,84 @@
+# audit-agent-context
+
+Checks a repository's whole agent context against its code. It finds drift, rules the code breaks, rules nothing enforces, stale claims, duplicated facts and startup files that grew too large. It fixes what is mechanical, grades each module and reports the rest. It works for Claude Code and Codex from one copy.
+
+This file documents the skill for people. Agents read `SKILL.md`; nothing links to this file, so it costs no context.
+
+## What it does
+
+1. **Measures.** Runs the context checker and notes the numbers.
+2. **Fixes what is mechanical.** Every checker error, by the fix its message names.
+3. **Checks every rule.** Each row of `rules.md`, each critical constraint in `AGENTS.md` and each row of `security.md` gets one status with evidence.
+4. **Verifies claims.** Opens the source and the check behind each "implemented" or "verified" claim on the pages that reference changed files.
+5. **Shrinks the startup files.** Line by line.
+6. **Consolidates and retires.** One owner per fact; finished plans and checkpoints move to `history/`; local memory is reconciled.
+7. **Grades.** One row per module and layer in `quality.md`.
+8. **Records and reports.** A dated audit record under `history/`, and a report with the numbers before and after.
+
+## Rule statuses
+
+| Status | Meaning | What the skill does |
+| --- | --- | --- |
+| Holds, enforced | A named check, lint or hook exists and passed | Nothing |
+| Holds, unenforced | No violation found, nothing enforces it | Proposes the check that would |
+| Broken | Code violates it, or its check fails | Reports it, files a backlog item, asks the owner |
+| Enforcement lost | The named check no longer exists or runs | Sets "Enforced by" to `none`, reports it |
+| Conflicting | Another rule or decision says the opposite | Keeps both, asks the owner |
+| Obsolete | The code it governed is gone | Proposes retiring it |
+
+A rule is never reported as holding without the search or the check result that shows it.
+
+## How to invoke
+
+| Tool | Explicit | Automatic |
+| --- | --- | --- |
+| Claude Code | `/audit-agent-context` | When the request matches the description in `SKILL.md` |
+| Codex | `$audit-agent-context` | When the request matches the description |
+
+The checker warns when the newest record under `history/` with `audit` in its name is older than 30 days, so every update run and every Stop hook that reports an error brings the reminder. To run the audit on a timer instead, use the scheduler of either tool: `/schedule` in Claude Code, [scheduled tasks](https://developers.openai.com/codex/automations) in Codex.
+
+## Guarantees
+
+| Guarantee | How it is kept |
+| --- | --- |
+| Source code is never changed | The skill writes only `AGENTS.md`, `CLAUDE.md`, the agent-context folder and the pointer rules. Code that breaks a rule is reported and filed, not fixed |
+| A decision is not overruled by the code | Where they differ, a discrepancy is recorded and the decision stands until its owner replaces it |
+| Nothing is deleted silently | The skill asks before deleting a constraint, a decision, a backlog item or a history record |
+| Checks with side effects are not run unasked | It runs a check only when it is read-only and local |
+| The audit leaves a trace | A dated record, which the checker reads to time the next audit |
+
+## Files in this folder
+
+| File | Role |
+| --- | --- |
+| `SKILL.md` | The procedure the agent follows |
+| `agents/openai.yaml` | Display name and default prompt for the Codex interface |
+
+The checker and the record outlines ship with `update-agent-context`.
+
+## Harness engineering principles it applies
+
+| Principle | Source | How the skill applies it |
+| --- | --- | --- |
+| Garbage collection is a recurring process | OpenAI: a recurring agent scans for stale documentation and opens fix-up changes; background tasks scan for deviations and update quality grades ([Harness engineering](https://openai.com/index/harness-engineering/)) | The audit runs the same scan on demand, and the checker makes it recur by warning after 30 days |
+| Grade each domain and layer | OpenAI keeps a quality document that grades each product domain and architectural layer and tracks gaps | `quality.md`, one row per module and layer, graded A to D by a fixed scale |
+| Promote a rule into code | OpenAI: when documentation falls short, the rule becomes a lint or a structural test. Anthropic: what must happen every time belongs in a hook ([Best practices](https://code.claude.com/docs/en/best-practices)) | Every unenforced rule that can be tested gets a proposed check, and stays in `rules.md` until the check exists |
+| Keep the startup file small | Anthropic: under 200 lines per file, because longer files reduce adherence ([Memory](https://code.claude.com/docs/en/memory)). OpenAI: about 100 lines | Step 5 deletes or moves each line that does not have to be loaded in every session |
+| Contradictions make behavior arbitrary | Anthropic: when two instructions contradict each other, the agent may pick either one ([Memory](https://code.claude.com/docs/en/memory)) | The "conflicting" status, and one owner per fact |
+| A verifier needs something that passes or fails | Anthropic: give the agent something it can run that comes back pass or fail ([Best practices](https://code.claude.com/docs/en/best-practices)) | Each rule status needs evidence: a check result or the search that was run |
+
+## Evidence from test runs
+
+Script checks on 9 December 2026, Python 3.15.2 on Windows 11: the checker self-check triggers the audit-overdue warning from a January record and clears it with a newer audit record; it triggers the stale-page warning from a commit that changed code without its page, and the missing-grade warning for a module absent from a filled `quality.md`.
+
+The procedure descends from the audit pass of `update-agent-context`, which one agent run on 8 December 2026 used on a clone of a real backend: 15 checker errors reduced to 0 with 7 lines changed. The rule check and the grading step are new and have no agent run yet.
+
+## Limits
+
+- Whether a rule holds is judged by the agent from a search or a check result. A rule that no search can express gets the status the evidence supports, which may be "holds, unenforced" with the search named.
+- The audit does not fix code. A broken rule becomes a backlog item.
+- No agent run of this skill exists yet. Run it once on a real repository and read the report before relying on it.
+
+## Install
+
+See the [repository README](../README.md#install-on-a-device). The three skills are installed together, because create and audit run the checker that ships with update.

@@ -7,16 +7,28 @@ Agent skills that work in Claude Code and Codex from one copy. This repository i
 | Skill | Use it to | Documentation |
 | --- | --- | --- |
 | `create-agent-context` | Create `AGENTS.md`, `CLAUDE.md` and the full `agent-context/` folder of a repository, filled from an analysis of the code | [README](create-agent-context/README.md) · [SKILL.md](create-agent-context/SKILL.md) |
-| `update-agent-context` | Keep that context in sync with code, decisions, conversation and the state of work; audit and clean it | [README](update-agent-context/README.md) · [SKILL.md](update-agent-context/SKILL.md) |
+| `update-agent-context` | Record one change: code, a decision, a statement in conversation or the state of work, in the page that owns it | [README](update-agent-context/README.md) · [SKILL.md](update-agent-context/SKILL.md) |
+| `audit-agent-context` | Check the whole context against the code: drift, broken or unenforced rules, stale claims, oversized startup files | [README](audit-agent-context/README.md) · [SKILL.md](audit-agent-context/SKILL.md) |
 
-Each skill's README covers its capabilities, guarantees, files, the harness engineering principles it applies with their sources, the test evidence and the limits.
+Each skill's README covers its capabilities, guarantees, files, the harness engineering principles it applies with their sources, the test evidence and the limits. [ALIGNMENT.md](ALIGNMENT.md) maps the three skills to the published guidance of Anthropic and OpenAI, criterion by criterion.
 
-## How the two work together
+## How the three work together
 
-1. Run `create-agent-context` once in a repository. It scaffolds the whole structure and fills what the code shows. It only adds and never overwrites.
-2. Run `update-agent-context` after a change to behavior, a contract, a file location or a decision, and before leaving work unfinished. It edits only the lines that changed.
-3. Run `update-agent-context audit` after a milestone, a large refactor or a model upgrade. It verifies pages against the code and shrinks what every session loads.
-4. Run the checker in the repository's check runner, so a moved or deleted path fails a check:
+| When | Skill | What triggers it |
+| --- | --- | --- |
+| Once per repository | `create-agent-context` | You. It scaffolds the structure and fills what the code shows. It only adds and never overwrites |
+| Per task or work item | `update-agent-context` | The agent, from the skill description; the line in `AGENTS.md`; and the Stop hook, which sends the agent back once when a page references a file that changed and the page did not |
+| Occasionally | `audit-agent-context` | You, after a milestone or a large refactor; and the checker, which warns when the last audit record is older than 30 days |
+
+Three scripts carry what must not depend on the model:
+
+| Script | Role |
+| --- | --- |
+| `create-agent-context/scripts/scaffold.py` | Creates missing files in create-only mode, so nothing existing is overwritten |
+| `update-agent-context/scripts/check_context.py` | The context checker: 7 kinds of error and 6 kinds of warning, each message ending with its fix |
+| `update-agent-context/scripts/context_hook.py` | The Stop hook for both tools. Silent in a repository without `agent-context/` |
+
+Run the checker by hand, or in the repository's check runner:
 
 ~~~powershell
 python "$HOME\.agents\skills\update-agent-context\scripts\check_context.py" .
@@ -24,10 +36,10 @@ python "$HOME\.agents\skills\update-agent-context\scripts\check_context.py" .
 
 ## Invoke
 
-| Tool | Create | Update |
-| --- | --- | --- |
-| Claude Code | `/create-agent-context` | `/update-agent-context [guidance]` |
-| Codex | `$create-agent-context` | `$update-agent-context [guidance]` |
+| Tool | Create | Update | Audit |
+| --- | --- | --- | --- |
+| Claude Code | `/create-agent-context` | `/update-agent-context [guidance]` | `/audit-agent-context` |
+| Codex | `$create-agent-context` | `$update-agent-context [guidance]` | `$audit-agent-context` |
 
 Both tools also select a skill by themselves when the request matches its description.
 
@@ -39,33 +51,20 @@ Needs Git and Python 3.
 git clone https://github.com/MohamedAmineBenAmmar/Skills.git
 ~~~
 
-**Windows (PowerShell).** From the cloned folder, copy both skills for Codex:
+From the cloned folder:
 
 ~~~powershell
-New-Item -ItemType Directory -Force "$HOME\.agents\skills", "$HOME\.claude\skills" | Out-Null; Copy-Item -Recurse -Force "create-agent-context", "update-agent-context" "$HOME\.agents\skills\"
+python install.py
 ~~~
 
-Then link them for Claude Code:
+The installer copies every skill to `~/.agents/skills/`, links each into `~/.claude/skills/` (a junction on Windows, a symlink elsewhere), and registers the Stop hook in `~/.claude/settings.json` and `~/.codex/hooks.json`. It keeps a copy of each hooks file it changes, named `<file>.before-agent-context`. Codex runs a new hook only after you trust it: open Codex and run `/hooks` once.
 
-~~~powershell
-"create-agent-context", "update-agent-context" | ForEach-Object { New-Item -ItemType Junction -Path "$HOME\.claude\skills\$_" -Target "$HOME\.agents\skills\$_" }
-~~~
+| Option | Effect |
+| --- | --- |
+| `--no-hooks` | Install the skills only |
+| `--remove-hooks` | Remove the Stop hook from both tools |
 
-**macOS or Linux.** From the cloned folder:
-
-~~~bash
-mkdir -p ~/.agents/skills ~/.claude/skills && cp -R create-agent-context update-agent-context ~/.agents/skills/
-~~~
-
-~~~bash
-for s in create-agent-context update-agent-context; do ln -s ~/.agents/skills/$s ~/.claude/skills/$s; done
-~~~
-
-The link step is needed once per device. Check the install, then start a new Claude Code or Codex session:
-
-~~~powershell
-python "$HOME\.agents\skills\update-agent-context\scripts\test_check_context.py"
-~~~
+Start a new Claude Code or Codex session afterwards.
 
 ## Update a device
 
@@ -75,16 +74,26 @@ From the cloned folder:
 git pull
 ~~~
 
-Then repeat the copy command. The links follow.
+~~~powershell
+python install.py
+~~~
 
 ## Change a skill
 
-Edit it in this repository, run both self-checks, commit, push, then update each device:
+Edit it in this repository, run the four self-checks, commit, push, then update each device.
 
 ~~~powershell
 python update-agent-context/scripts/test_check_context.py
 ~~~
 
 ~~~powershell
+python update-agent-context/scripts/test_context_hook.py
+~~~
+
+~~~powershell
 python create-agent-context/scripts/test_scaffold.py
+~~~
+
+~~~powershell
+python test_install.py
 ~~~

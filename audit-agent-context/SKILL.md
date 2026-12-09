@@ -1,0 +1,93 @@
+---
+name: audit-agent-context
+description: Audits the agent context of a repository against its code, finding drift, broken or unenforced rules, stale claims, duplicated facts and oversized startup files; it fixes what is mechanical and reports the rest. Use when the context checker says an audit is due or reports warnings, after a milestone, a large refactor or a model upgrade, when agents keep opening the wrong files or breaking a project rule, or when the user asks to audit, verify, sync or clean the agent context.
+---
+
+# Audit agent context
+
+Context decays silently: agents follow an outdated instruction and do not repair it. The audit compares what is written with the code, finds the rules the code breaks, shrinks what every session loads, retires what is finished and grades each module.
+
+This skill writes only `AGENTS.md`, `CLAUDE.md`, the agent-context folder and the pointer rules `.claude/rules/agent-context-*.md`. It never changes source code, tests or configuration: code that breaks a rule is reported and filed, not fixed. If the repository has no agent context, stop and offer `create-agent-context`. To record one change, use `update-agent-context`.
+
+Entry formats are in the record outlines of the `update-agent-context` skill, at `references/records.md` in its directory.
+
+## 1. Measure
+
+Run `python <update-agent-context skill directory>/scripts/check_context.py <repository root>` and the repository's own context check if it has one. Where `python` is something else, use `python3` or `py -3`. Note the startup bytes, errors, warnings, unfilled pages and largest pages. These are the "before" numbers of the report.
+
+## 2. Fix what is mechanical
+
+Fix every checker error; each message ends with its fix. A path that lives in another repository becomes `<repository>:<path>`.
+
+## 3. Check every rule
+
+Take each row of `rules.md`, each line under "Critical constraints" in `AGENTS.md` and each row of `security.md`. Give it exactly one status, with evidence.
+
+| Status | Evidence required | Action |
+| --- | --- | --- |
+| Holds, enforced | The named check, lint or hook exists, and it passed in a run you made or in the CI configuration that runs it | None |
+| Holds, unenforced | "Enforced by" is `none`; a search of the code found no violation. Give the search you ran | When the rule can be tested, propose the check, lint or hook that would enforce it. Keep the rule until that exists |
+| Broken | Paths in the code that violate it, or the named check failing | Report it. File a backlog item labeled debt. Ask the rule's owner whether the code or the rule is wrong |
+| Enforcement lost | The named check, lint or hook no longer exists or no longer runs | Set "Enforced by" to `none` and report it |
+| Conflicting | Another rule or an accepted decision says the opposite | Keep both, name both, ask the owner |
+| Obsolete | The code it governed is gone, or current agents follow it unprompted on a real task | Propose retiring it. Ask before deleting |
+
+Run a check only when it is read-only and local. Ask before running anything that writes to a database, calls a network service or takes more than a few minutes; otherwise read its last result.
+
+## 4. Verify claims against the code
+
+Take the pages the checker reported as referencing files committed without them, then the pages that reference files changed since the last audit: pipe `git log --since=<date of the last audit record> --name-only --format=` into the checker's `--changed -`. For each "implemented" or "verified" claim, open the source and the check.
+
+| Finding | Action |
+| --- | --- |
+| The page is wrong about the code | Correct the lines that are wrong. Set the page's `Checked at revision` line to the current commit |
+| The page is right | Set its `Checked at revision` line to the current commit |
+| The code differs from an accepted decision or a stated intent | Record an open discrepancy on the module page and a backlog item. The decision stands until its owner replaces it |
+| A fact carries a `<!-- source: <path> -->` comment and that document now says something else | Correct the page from the document |
+| A changed file no page references belongs to a feature | Add its route: the module page, `navigation.md`, the pointer rule |
+
+## 5. Shrink the startup files
+
+Judge each line of `AGENTS.md`, `CLAUDE.md` and each rule file that has no `paths:`.
+
+| Finding | Action |
+| --- | --- |
+| The agent can find it in the code or a manifest | Delete |
+| Applies to one feature or area | Move to that module, to `rules.md` or to a path-scoped rule |
+| Must always hold and can be tested | Propose a check, lint or hook. Keep the line until the check exists |
+| Restated from another file | Replace with a link |
+| Current agents do it unprompted | Delete after confirming on a real task |
+
+## 6. Consolidate and retire
+
+- Keep one owner per fact and turn duplicates into links. Move feature detail that crept into a root page to its module.
+- Split a page over the size trigger: a module becomes a folder with a `README.md` entry, and long decision rows become records under `decisions/`.
+- Route an orphan page or move it to `history/`.
+- For a finished milestone, a finished execution plan under `plans/`, a stale checkpoint in `status.md` or a closed backlog item: move lasting facts to their owners, write or move one dated record into `history/` with its row in the index, then clear the working page.
+- Rerun the command on the first line of each file under `generated/` when its inputs changed and the command is read-only. Report a file under `references/` whose dependency version changed.
+- Read the agent's machine-local memory for this project. Promote facts every contributor needs into the owning page. Report contradictions between memory and repository. Machine-specific and personal facts stay local.
+
+## 7. Grade
+
+Write one row in `quality.md` per module and per architectural layer: a link to the module page, the grade, its gaps and the short commit hash.
+
+| Grade | Meaning |
+| --- | --- |
+| A | Intended, implemented and verified agree, and every rule that applies holds |
+| B | Implemented matches intended, with behavior no check exercises |
+| C | An open discrepancy between intent and implementation, or a broken rule |
+| D | Not described, or its claims could not be verified |
+
+## 8. Record and report
+
+Write `history/<YYYY-MM-DD>-audit.md` and add its row to `history/README.md`. Keep `audit` in the file name: the checker reads it to know when the last audit ran, and warns after 30 days. The record holds the revision, the numbers before and after, and the findings.
+
+Report in this order:
+
+1. Numbers before and after: startup bytes, errors, warnings, unfilled pages.
+2. Rules: one line per rule that is not "holds, enforced", with its status, evidence and proposed action.
+3. Claims corrected, and discrepancies recorded.
+4. Fixed mechanically.
+5. Proposed and waiting for an owner.
+
+Ask before deleting a constraint, a decision, a backlog item or anything under `history/`. Leave an accepted decision's reasoning as written and its status for its owner to change. Edit the lines that are wrong and leave the rest of the page alone. Never report a rule as holding without the search or the check result that shows it.

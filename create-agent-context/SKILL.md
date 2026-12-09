@@ -1,13 +1,13 @@
 ---
 name: create-agent-context
-description: Use when a repository or project has no agent context and needs AGENTS.md, CLAUDE.md and the full agent-context folder created from an analysis of the code, or when an existing agent context is missing parts of the standard structure.
+description: Creates the agent context of a repository, meaning AGENTS.md, CLAUDE.md and the agent-context knowledge folder, filled from an analysis of the code. Use when a repository or project has no agent context, when a fresh or existing repository must be set up for Claude Code or Codex, or when an existing agent context is missing parts of the standard structure.
 ---
 
 # Create agent context
 
 Set up the complete agent-context structure in the repository this skill is launched in, then fill it from a deep analysis of the code. Every statement you write is traceable to a source file, a check, a document or the user. What the analysis cannot establish stays marked `Nothing recorded yet.`
 
-This skill only adds. It never overwrites, rewrites, moves, renames or deletes an existing file, and it writes nowhere except `AGENTS.md`, `CLAUDE.md` and `agent-context/`. Source code, tests, configuration and `docs/` are read-only. Changing context that already exists is the job of `update-agent-context`.
+This skill only adds. It never overwrites, rewrites, moves, renames or deletes an existing file. It writes `AGENTS.md`, `CLAUDE.md`, `agent-context/` and the pointer rules `.claude/rules/agent-context-*.md`, and nothing else. Source code, tests, configuration and `docs/` are read-only. Changing context that already exists is the job of `update-agent-context`; checking it for drift is the job of `audit-agent-context`.
 
 ## 1. Locate the repository
 
@@ -21,19 +21,25 @@ Run `python <this skill's directory>/scripts/scaffold.py <repository root>`. Add
 | --- | --- |
 | `AGENTS.md` | Startup: what the repository owns, the task table, commands, critical constraints |
 | `CLAUDE.md` | The line `@AGENTS.md`, so Claude Code loads the same text as Codex |
-| `agent-context/product-requirement-document.md` | Intended behavior: purpose, users, capabilities, out of scope |
+| `agent-context/product-requirement-document.md` | Intended behavior: purpose, users, product principles, capabilities, out of scope |
 | `agent-context/technical-requirement-document.md` | Stack, versions, tooling, non-functional constraints |
 | `agent-context/architecture.md` | Layers, state ownership, boundaries |
 | `agent-context/navigation.md` | Where a question or change starts in the code |
 | `agent-context/backend-integration.md` | Contracts with outside systems that several features share |
 | `agent-context/app-flow.md`, `design.md` | User journeys; visual and interaction system (`--ui`) |
-| `agent-context/rules.md` | Agreed constraints, with scope and reason |
+| `agent-context/security.md` | Trust boundaries, authentication, secrets, personal data |
+| `agent-context/reliability.md` | How to run and observe the application; failure modes and limits |
+| `agent-context/rules.md` | Agreed constraints, with scope, reason and what enforces each |
 | `agent-context/tests.md` | Which check proves which change, and what it leaves unproven |
+| `agent-context/quality.md` | One grade per module and layer, with its gaps |
 | `agent-context/decisions.md`, `decisions/` | One row per decision; a full record when a decision needs its forces and alternatives |
-| `agent-context/backlog.md`, `plan.md`, `status.md` | Unselected work; agreed milestones; the current checkpoint |
+| `agent-context/backlog.md`, `plan.md`, `status.md` | Unselected work and known debt; agreed milestones; the current checkpoint |
+| `agent-context/plans/` | One execution plan per piece of work that spans sessions, with its progress and decision log |
 | `agent-context/domain/` | The product picture: vocabulary, entities, who owns what. One page per product or system |
 | `agent-context/modules/` | One page per business feature. A feature that needs several documents gets a folder with a short `README.md` as its entry |
 | `agent-context/examples/` | Concrete samples that make a contract exact, linked from the module that uses them |
+| `agent-context/references/` | Vendor documentation the task needs and the code cannot show, as short extracts or `llms.txt` files |
+| `agent-context/generated/` | Output of a command, such as a schema or route dump. Regenerated, never edited by hand |
 | `agent-context/history/`, `history/evidence/` | Dated records beside a `README.md` index; supporting material |
 
 Root pages are concise and cross-cutting. Everything about one business feature goes under `modules/`.
@@ -46,7 +52,8 @@ Read in this order, and only as far as a page needs:
 2. Entry points, routing and composition: the list of features and how a request or a user reaches each.
 3. Each feature in turn: entry point, data it owns, rules, outside calls, the closest check.
 4. Tests: what each suite exercises and what it leaves unproven.
-5. Existing instructions, readme, requirement and decision documents, tracker references.
+5. Authentication, authorization, secret loading, logging and run scripts.
+6. Existing instructions, readme, requirement and decision documents, tracker references.
 
 In a large repository hand each feature sweep to a subagent when the tool offers one, and keep its summary.
 
@@ -57,28 +64,46 @@ Sort every finding into one of three kinds and keep them apart on the page: **im
 | Page | Write | From |
 | --- | --- | --- |
 | Technical requirements, architecture, navigation, tests | What the code shows, each row with its path | Manifests, source, test suites |
-| One `modules/<feature>.md` per feature | Meaning, implemented behavior, entry points, checks, open questions | The feature sweep |
+| One `modules/<feature>.md` per feature | The line `Checked at revision` with the short commit hash in a code span, then meaning, implemented behavior, entry points, checks, open questions | The feature sweep |
 | `domain/<product>.md` | Vocabulary, entities, ownership | Source names, existing documents |
 | Product requirements | Capabilities as observed, marked implemented. Mark a capability intended only when a document or the user says so | Routes, features, existing documents |
 | Integration | Boundaries and shared contract patterns | Client code, configuration |
 | App flow, design | Journeys and the visual system as implemented | Routes, screens, styles |
-| Rules | Constraints the code enforces or a document states. Guessed conventions stay out | Linters, architecture tests, documents |
+| Security | Boundaries and handling rules the code enforces, each with its path | Middleware, guards, configuration loading |
+| Reliability | The commands that start the application and its dependencies, where logs and metrics are read, limits a check or a configuration states | Run scripts, compose files, logging and monitoring setup |
+| Rules | Constraints the code enforces or a document states, each with the check, lint or hook that enforces it, or `none`. Guessed conventions stay out | Linters, architecture tests, documents |
+| Quality | One row per module, graded by the scale on the page from this run's findings, with the revision | The feature sweeps |
 | Decisions | Only decisions a document, a commit message or the user evidences | Decision documents, the user |
-| Backlog | Unfinished work the code shows, labeled as observed and not selected | TODO markers with context, disabled features |
-| Plan | Only milestones someone agreed | Documents, the user |
+| Backlog | Unfinished work and debt the code shows, labeled as observed and not selected | TODO markers with context, disabled features |
+| Plan, `plans/` | Only milestones and plans someone agreed | Documents, the user |
 | Status | The date, the revision analyzed, and that no work is active | Git |
 | `examples/` | Real request, response or fixture samples from tests, free of secrets | Test fixtures |
+| `references/` | Only what the repository already ships for a dependency the agent keeps getting wrong, or what the user provides | Vendored documentation, the user |
+| `generated/` | The output of a dump command the repository already has, with the command on its first line | Build and database scripts |
 | `history/` | One dated record of this run: what was analyzed, at which revision, what could not be established. Add its row to the index | This run |
 
 Write paths in this repository from the repository root, as links or in code spans, so the checker can verify them. Write a path in another repository as `<repository>:<path>`. Keep secrets, credentials and personal data out.
 
-Context pages stand on their own. When a fact comes from a document under `docs/`, write the whole fact on the context page and name the document in plain words, such as ADR 0001. Give its path once, in this run's history record. Links and code-span paths in `AGENTS.md` and on active pages point to source, tests, configuration and other context pages.
+Context pages stand on their own. When a fact comes from a document under `docs/`, write the whole fact on the context page, name the document in plain words, such as ADR 0001, and end the paragraph or the row with the comment `<!-- source: <path of the document> -->`. The comment is the only place an active page names a path under `docs/`; it lets the checker report the page when that document changes. Links and code-span paths in `AGENTS.md` and on active pages point to source, tests, configuration and other context pages.
 
 ## 5. Wire the startup files
 
 In an `AGENTS.md` the scaffold created: fill the opening sentences, add the code entry for each row and one row per module, list the commands an agent cannot guess including how to run one focused check, and list the constraints that apply to nearly every task and that no check enforces. Leave out anything the agent could find by reading the code. Keep the file under 8 KiB.
 
 In an `AGENTS.md` that already existed: change no existing line. If it has no route into `agent-context/`, append the task table as a new section. In a `CLAUDE.md` that already existed without the import, add `@AGENTS.md` as its first line and keep the rest.
+
+For each module whose code lives under its own directories, create `.claude/rules/agent-context-<feature>.md`, unless a file of that name exists. It holds a `paths:` list of those directories as globs and one line that names the module page, so Claude Code loads the pointer when it opens a matching file:
+
+~~~markdown
+---
+paths:
+  - "src/billing/**"
+---
+
+Before changing these files, read `agent-context/modules/billing.md`.
+~~~
+
+Codex has no path-scoped rules. It reads `AGENTS.md` from the repository root down to the launch folder, so the code entry column of the task table is its route. Create a nested `AGENTS.md` holding the same one-line pointer only for an area the user launches Codex in, and only when the user agrees.
 
 ## 6. Verify and report
 

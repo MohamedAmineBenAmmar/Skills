@@ -10,7 +10,7 @@ This file documents the skill for people. Agents read `SKILL.md`; nothing links 
 2. **Scaffolds.** `scripts/scaffold.py` creates every missing file and folder and prints each as `created` or `kept`.
 3. **Analyzes.** Manifests and CI first, then entry points and routing, then each feature, then the tests, then existing documents.
 4. **Fills.** Each page receives what the analysis established, with the path of its source. A page with no evidence keeps the line `Nothing recorded yet.`
-5. **Wires the startup files.** `AGENTS.md` gets the task table, the commands an agent cannot guess and the constraints no check enforces. `CLAUDE.md` holds `@AGENTS.md`.
+5. **Wires the startup files.** `AGENTS.md` gets the task table, the commands an agent cannot guess and the constraints no check enforces. `CLAUDE.md` holds `@AGENTS.md`. Each module whose code has its own directory gets a path-scoped pointer rule under `.claude/rules/`, so Claude Code is told to read the module page when it opens a matching file.
 6. **Verifies and reports.** It runs the context checker of the sibling skill, fixes errors in the files it created, and reports what it filled, what it left empty and what it could not establish.
 
 ## What it creates
@@ -26,15 +26,24 @@ This file documents the skill for people. Agents read `SKILL.md`; nothing links 
     navigation.md                        where a change starts in the code
     backend-integration.md               contracts with outside systems
     app-flow.md, design.md               user journeys; visual system (with --ui)
-    rules.md                             constraints with scope and reason
+    security.md                          trust boundaries, authentication, secrets, personal data
+    reliability.md                       how to run and observe; failure modes and limits
+    rules.md                             constraints with scope, reason and what enforces each
     tests.md                             which check proves which change
+    quality.md                           one grade per module and layer, with its gaps
     decisions.md, decisions/             one row per decision; full records
-    backlog.md, plan.md, status.md       unselected work; milestones; current checkpoint
+    backlog.md, plan.md, status.md       unselected work and debt; milestones; current checkpoint
+    plans/                               one execution plan per piece of work that spans sessions
     domain/                              vocabulary, entities, ownership
     modules/                             one page per business feature
     examples/                            samples that make a contract exact
+    references/                          vendor documentation the task needs, as short extracts
+    generated/                           output of a command, such as a schema dump
     history/, history/evidence/          dated records and supporting material
+  .claude/rules/agent-context-<feature>.md   path-scoped pointer to a module page
 ~~~
+
+Every folder has one purpose. The layout covers all 14 elements of the knowledge store OpenAI published ([Harness engineering](https://openai.com/index/harness-engineering/)); the mapping is in [ALIGNMENT.md](../ALIGNMENT.md).
 
 Root pages are concise and cross-cutting. Everything about one business feature goes under `modules/`.
 
@@ -59,11 +68,11 @@ Options: `--ui` adds the user-journey and design pages, `--dry-run` lists what w
 | --- | --- |
 | Nothing existing is overwritten | The scaffold opens files in create-only mode (`"x"`), which fails instead of overwriting |
 | A second run is safe | Existing files are reported as `kept`. The fill step touches only files created in this run or pages that still hold `Nothing recorded yet.` |
-| Source code is never changed | The skill writes only `AGENTS.md`, `CLAUDE.md` and `agent-context/` |
+| Source code is never changed | The skill writes only `AGENTS.md`, `CLAUDE.md`, `agent-context/` and the pointer rules `.claude/rules/agent-context-*.md` |
 | Nothing is invented | A decision, a plan item or a passing result is written only when a document, a commit or the user evidences it |
 | Intent and implementation stay apart | Every finding is sorted into implemented, intended or verified |
 
-Changing context that already exists is the job of `update-agent-context`.
+Changing context that already exists is the job of `update-agent-context`. Checking it for drift is the job of `audit-agent-context`.
 
 ## Files in this folder
 
@@ -71,7 +80,7 @@ Changing context that already exists is the job of `update-agent-context`.
 | --- | --- |
 | `SKILL.md` | The procedure the agent follows |
 | `scripts/scaffold.py` | Creates the missing structure; never overwrites |
-| `scripts/test_scaffold.py` | Self-check: dry run creates nothing, a second run changes no byte, a fresh scaffold passes the checker |
+| `scripts/test_scaffold.py` | Self-check: dry run creates nothing, a second run changes no byte, every standard page and folder exists, the startup file stays under 100 lines and 4 KiB, a fresh scaffold passes the checker |
 | `assets/scaffold/base/` | Templates for the startup files, the root pages and the folders |
 | `assets/scaffold/ui/` | Templates for `app-flow.md` and `design.md` |
 | `agents/openai.yaml` | Display name and default prompt for the Codex interface |
@@ -82,7 +91,10 @@ Changing context that already exists is the job of `update-agent-context`.
 | --- | --- | --- |
 | The startup file is a map, not a manual | OpenAI: an `AGENTS.md` of about 100 lines that points into a versioned knowledge base, after one large file failed because it crowded out the task, flattened priorities, rotted and could not be checked ([Harness engineering](https://openai.com/index/harness-engineering/)) | `AGENTS.md` holds a task table that routes to pages. The skill keeps it under 8 KiB |
 | Admit a startup line only if the agent could not find it | Anthropic: leave a line out when the agent could find it by reading the code and would look ([Best practices](https://code.claude.com/docs/en/best-practices)) | The startup file lists commands that cannot be guessed and constraints no check enforces. The rest goes to pages |
-| Progressive disclosure | Both vendors and the [Agent Skills specification](https://agentskills.io/specification): load a short description first, the body on use, detail on demand | Pages enter context only when a route leads to them. The skill body is 95 lines and its templates are never loaded as text |
+| Progressive disclosure | Both vendors and the [Agent Skills specification](https://agentskills.io/specification): load a short description first, the body on use, detail on demand | Pages enter context only when a route leads to them. The skill body is 115 lines and its templates are never loaded as text |
+| Load an area's guidance when its files are opened | Anthropic: an instruction that matters for one part of the codebase belongs in a path-scoped rule, which loads when a matching file is read or edited ([Memory](https://code.claude.com/docs/en/memory)). Codex: place guidance as close to the specialized work as possible ([AGENTS.md guide](https://learn.chatgpt.com/docs/agent-configuration/agents-md)) | One pointer rule per module with a `paths:` list. For Codex, the code entry column of the task table, and a nested `AGENTS.md` when the user agrees |
+| Give every topic an owner | OpenAI's knowledge store has a place for architecture, design decisions, execution plans, product specifications, references, generated output, design, plans, product sense, quality, reliability and security | 27 scaffolded files in 10 folders, one purpose each |
+| Encode a rule once, then enforce it | OpenAI: when documentation falls short, the rule is promoted into code. Anthropic: what must happen every time belongs in a hook, not in an instruction ([Best practices](https://code.claude.com/docs/en/best-practices)) | Each row of `rules.md` names what enforces it, or `none` |
 | One owner per fact | Anthropic's memory experiments: several writers on one shared table kept 41 of 57 facts, one record per entity kept all 57 ([The components of agent memory](https://www.anthropic.com/research/components-of-agent-memory)) | One page per feature, one row per decision, one owner per kind of fact |
 | A wrong injected note is the expensive error | Anthropic: a wrong note that is preloaded reaches every session. Mehtiyev et al.: agents follow stale instructions and never repair them ([arXiv 2611.09802](https://arxiv.org/abs/2611.09802)) | Unknowns stay marked `Nothing recorded yet.`; the skill forbids inventing an owner, an approval, a command or a result |
 | Keep intended, implemented and verified apart | Anthropic's long-running harness: state lives in files and checks, and tests are the oracle ([Effective harnesses](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents)) | The three kinds are separate sections of a module page |
@@ -96,7 +108,15 @@ One choice departs from the research on purpose. Gloaguen et al. found that gene
 
 ## Evidence from test runs
 
-Runs on 8 December 2026 with Claude Code 2.1.332 (Sonnet agents) and Codex CLI 0.172.0 (GPT-6.2 Astra), one run per case, in throwaway repositories.
+Script checks on 9 December 2026, this version, Python 3.15.2 on Windows 11:
+
+| Check | Result |
+| --- | --- |
+| `scripts/test_scaffold.py` | Passed |
+| Fresh scaffold with `--ui` in a five-file Git repository | 27 files created; second run 0 created, 27 kept; `AGENTS.md` 40 lines and 2,353 bytes; checker 0 errors, 0 warnings |
+| The same repository with one module page, its pointer rule and a quality row filled by hand | Checker 0 errors, 0 warnings; startup 2,439 bytes |
+
+Agent runs of the previous version (before the pages for security, reliability, quality, plans, references and generated output, and before pointer rules), on 8 December 2026 with Claude Code 2.1.332 (Sonnet agents) and Codex CLI 0.172.0 (GPT-6.2 Astra), one run per case, in throwaway repositories.
 
 | Case | Result |
 | --- | --- |
@@ -111,9 +131,10 @@ Observed variations: at 70 features the agent listed one row per domain in `AGEN
 ## Limits
 
 - The analysis establishes what the code does. What a feature is meant to do arrives later, through `update-agent-context`, from decisions and statements.
-- Each case was run once. Results can vary between runs and models.
-- The skill does not install a CI job or a hook. Add the checker to the repository's check runner to enforce it.
+- Each agent case was run once, on the previous version. This version's new pages and pointer rules are covered by the script checks only.
+- Pointer rules are a Claude Code feature. Codex is routed by the task table in `AGENTS.md`.
+- The skill does not install a CI job. The Stop hook is installed per device by `install.py`, not per repository.
 
 ## Install
 
-See the [repository README](../README.md#install-on-a-device). The two skills are installed together, because create runs the checker that ships with update.
+See the [repository README](../README.md#install-on-a-device). The three skills are installed together, because create and audit run the checker that ships with update.

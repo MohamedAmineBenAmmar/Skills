@@ -1,0 +1,4 @@
+interface:
+  display_name: "Audit Agent Context"
+  short_description: "Find drift and broken rules in the agent context"
+  default_prompt: "Use $audit-agent-context to audit the agent context of this repository against the code."

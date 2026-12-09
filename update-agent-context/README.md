@@ -1,17 +1,17 @@
 # update-agent-context
 
-Keeps a repository's agent context in sync with the code, with decisions, with what was said in the conversation and with the state of work. It decides what a change is allowed to write, writes the smallest edit to the one page that owns the fact, and checks the result. It works for Claude Code and Codex from one copy.
+Records a change in a repository's agent context: code, a decision, what was said in the conversation or the state of work. It decides what a change is allowed to write, writes the smallest edit to the one page that owns the fact, and checks the result. It works for Claude Code and Codex from one copy.
 
 This file documents the skill for people. Agents read `SKILL.md`; nothing links to this file, so it costs no context.
 
 ## What it does
 
 1. **Collects evidence.** The user's instruction, the changed files, what the user accepted, rejected or corrected in the conversation, and what stays unknown.
-2. **Routes each item to its owner.** A table of 22 cases maps a kind of evidence to the one page that owns it and to what to write there.
+2. **Routes each item to its owner.** A table of 29 cases maps a kind of evidence to the one page that owns it and to what to write there.
 3. **Writes.** It re-reads the target, searches before adding, and edits only the lines that changed.
 4. **Verifies and reports.** It runs the checker and reports what changed, the evidence used, what it did not record and why, and what is pending.
 
-Asked to sync, audit or clean, it follows the audit pass in `references/audit.md` instead.
+A full sync, a drift check, a rule check or a cleanup is the job of `audit-agent-context`.
 
 ## How to invoke
 
@@ -20,7 +20,7 @@ Asked to sync, audit or clean, it follows the audit pass in `references/audit.md
 | Claude Code | `/update-agent-context [guidance]` | When the session matches the description in `SKILL.md` |
 | Codex | `$update-agent-context [guidance]` | When the session matches the description |
 
-Guidance is free text: a decision to record, or `audit`. The scaffolded `AGENTS.md` tells agents to run the skill after a change to behavior, a contract, a file location or a decision, and before leaving work unfinished.
+Guidance is free text, such as a decision to record. Three things start the skill without you: its description, the line in the scaffolded `AGENTS.md`, and the Stop hook described below.
 
 ## What goes where
 
@@ -32,8 +32,12 @@ Guidance is free text: a decision to record, or `audit`. The scaffolded `AGENTS.
 | The user accepted a consequential choice | `decisions.md`, and a record under `decisions/` when alternatives matter | New entry; a replaced decision is marked superseded and keeps its reasoning |
 | Suggestion, "maybe later", the agent's own proposal | `backlog.md` as a proposal, or nothing | Never an accepted decision |
 | Code and an accepted decision disagree | The module's open discrepancy, and a backlog item | Both claims kept; the decision owner is asked |
-| Work started, blocked or resumed | `status.md` | Checkpoint replaced |
-| Work finished | A dated record under `history/` | Status cleared |
+| Authentication, secrets or personal-data handling changed | `security.md` | The affected row |
+| How the application is run or observed changed | `reliability.md` | The affected row |
+| Selected work will span several sessions | A file under `plans/` | Goal, steps, progress log, decision log |
+| Work started, blocked or resumed | `status.md`, and the plan's logs | Checkpoint replaced: goal, progress, decisions made, next action |
+| Work finished | A dated record under `history/`; a finished plan moves there | Status cleared |
+| A fact copied from a document under `docs/` | The page that owns the fact | The whole fact, then `<!-- source: <path> -->` |
 | True only on this machine or for this person | The agent's local memory | Nothing in the repository |
 
 The full table is in `SKILL.md`. Formats for each kind of entry are in `references/records.md`.
@@ -48,21 +52,24 @@ The full table is in `SKILL.md`. Formats for each kind of entry are in `referenc
 | History is not rewritten | History records and the reasoning of an accepted decision are written once |
 | Nothing is deleted silently | The skill asks before deleting a decision, a rule, a backlog item or a history record |
 | Only an entitled person makes a decision accepted | The agent's own proposals and ambiguous approvals never become accepted decisions |
-| Source code is never changed | The skill writes only `AGENTS.md`, `CLAUDE.md` and the agent-context folder |
+| Source code is never changed | The skill writes only `AGENTS.md`, `CLAUDE.md`, the agent-context folder and the pointer rules `.claude/rules/agent-context-*.md` |
 | The repository's own layout is kept | The skill uses the names, formats and IDs it finds |
 
-## The audit pass
+## The Stop hook
 
-For a full sync or a cleanup, after a milestone, a large refactor or a model upgrade:
+`scripts/context_hook.py` runs when Claude Code or Codex is about to end a turn. `install.py` registers it once per device, in `~/.claude/settings.json` and `~/.codex/hooks.json`.
 
-1. Measure with the checker.
-2. Fix what is mechanical: missing paths, broken links, one-sided supersession. A path in another repository becomes `<repository>:<path>`.
-3. Shrink the startup file, line by line.
-4. Verify claims against the code by sampling the pages that reference recently changed files.
-5. Consolidate: one owner per fact, split a page over the size trigger, route an orphan.
-6. Retire finished work into a dated history record.
-7. Reconcile the agent's local memory with the repository.
-8. Report what was fixed, what waits for an owner, and the metrics before and after.
+| Situation | Hook |
+| --- | --- |
+| The repository has no `agent-context/` folder, or is not a Git repository | Silent |
+| A context page references a file that changed, and the page did not change | Sends the agent back once, naming the pages, with the instruction to run this skill or to say that no context edit is needed |
+| The checker reports an error while code changed | Sends the agent back once, with the error and its fix |
+| The same version of a file was already raised, also after it is committed | Silent |
+| A changed file no page references | Silent |
+| The turn was already continued by a Stop hook | Silent |
+| The hook itself fails | Silent, exit code 0 |
+
+It keeps what it already raised in `agent-context-hook.json` inside the repository's Git directory, which Git does not track. Both tools pass a JSON object on standard input and accept the reply `{"decision": "block", "reason": "..."}` on standard output ([Claude Code hooks](https://code.claude.com/docs/en/hooks), [Codex hooks](https://learn.chatgpt.com/docs/hooks)).
 
 ## The context checker
 
@@ -74,49 +81,64 @@ python "$HOME\.agents\skills\update-agent-context\scripts\check_context.py" .
 
 | Kind | What it reports |
 | --- | --- |
-| Error, exit code 1 | A link target that does not exist; a missing `CLAUDE.md` import; an unresolved merge marker; a path in a code span that is not in the repository, including a path inside a command; an invalid decision status; a supersession recorded on one side only |
-| Warning | Startup files over 8 KiB; a page over 20 kB; an active page with no route from the startup files |
+| Error, exit code 1 | A link target that does not exist; a `CLAUDE.md` that does not import `AGENTS.md`; an unresolved merge marker; a path that is not in the repository, in a code span, inside a command or in a `<!-- source: path -->` comment; a pointer rule whose glob matches no file; an invalid decision status; a supersession recorded on one side only |
+| Warning | Startup files over 8 KiB; a page over 20 kB; an active page with no route from the startup files; a referenced file committed without the page since the page's `Checked at revision` commit; a module with no row in a filled `quality.md`; the last audit record older than 30 days |
 | Count | Pages that still start a line with `Nothing recorded yet.` |
 
-Options: `--changed <files>` lists the pages that reference changed files (`--changed -` reads the list from standard input), `--strict` makes warnings fail, `--context-dir`, `--budget-startup` and `--budget-page` change the defaults.
+Every message ends with its fix, so the agent that reads it knows what to do.
+
+Options: `--changed <files>` lists the pages that reference changed files (`--changed -` reads the list from standard input), `--strict` makes warnings fail, `--context-dir`, `--budget-startup`, `--budget-page` and `--audit-days` change the defaults.
 
 ~~~powershell
 git diff --name-only | python "$HOME\.agents\skills\update-agent-context\scripts\check_context.py" . --changed -
 ~~~
 
-It skips fenced blocks, the `history/` folder and paths written as `<repository>:<path>`. A command meant for another repository therefore goes in a fenced block. It cannot judge whether a claim is true; the audit pass and review cover that.
+It skips fenced blocks, the folders `history/`, `references/` and `generated/`, and paths written as `<repository>:<path>`. A command meant for another repository therefore goes in a fenced block. It cannot judge whether a claim is true; `audit-agent-context` and review cover that.
 
 ## Files in this folder
 
 | File | Role |
 | --- | --- |
 | `SKILL.md` | The procedure the agent follows |
-| `references/audit.md` | The audit pass, read only when asked to sync, audit or clean |
-| `references/records.md` | Outlines for a module page, a decision, a rule, a backlog item, a checkpoint and a history record |
+| `references/records.md` | Outlines for a module page, a decision, a rule, a security or reliability row, a quality grade, an execution plan, a backlog item, a checkpoint and a history record |
 | `scripts/check_context.py` | The context checker |
 | `scripts/test_check_context.py` | Self-check that triggers every error, every warning and the `--changed` listing |
+| `scripts/context_hook.py` | The Stop hook for Claude Code and Codex |
+| `scripts/test_context_hook.py` | Self-check for every row of the hook table above |
 | `agents/openai.yaml` | Display name and default prompt for the Codex interface |
 
 ## Harness engineering principles it applies
 
 | Principle | Source | How the skill applies it |
 | --- | --- | --- |
-| Drift does not heal itself | Mehtiyev et al.: across 732 trajectories agents followed stale instructions even when the correct information was available, and none repaired the instruction file ([arXiv 2611.09802](https://arxiv.org/abs/2611.09802)) | Maintenance is a named step with its own trigger, and the checker fails on a path that no longer exists |
+| Drift does not heal itself | Mehtiyev et al.: across 732 trajectories agents followed stale instructions even when the correct information was available, and none repaired the instruction file ([arXiv 2611.09802](https://arxiv.org/abs/2611.09802)) | Maintenance is a named step with its own trigger, the Stop hook raises a page whose referenced file changed, and the checker fails on a path that no longer exists |
 | Detect drift mechanically | OpenAI validates its knowledge base with linters and CI jobs whose messages carry the remedy, and turns a prose rule that keeps failing into code ([Harness engineering](https://openai.com/index/harness-engineering/)) | `check_context.py` verifies links, paths, imports, decision status, supersession, sizes and reachability, and each message names the fix |
-| Collect garbage on a schedule | OpenAI runs a recurring documentation-gardening agent. Anthropic's "dreaming" pass corrects notes against ground truth, and one such correction was the difference between finishing a task and never finishing it ([The components of agent memory](https://www.anthropic.com/research/components-of-agent-memory)) | The audit pass verifies pages against the code, merges duplicates and retires finished work |
-| Context files grow by small additions | Chatlatanagulchai et al.: 2,303 context files grow like configuration code ([arXiv 2511.12884](https://arxiv.org/abs/2511.12884)). Chroma: reliability falls as input grows ([Context rot](https://www.trychroma.com/research/context-rot)) | Most runs end with no edit. The audit pass removes lines, and the checker warns at the size triggers |
+| What must happen every time belongs in the harness | Anthropic: an instruction is read by the model, which may decide it does not apply; a hook is executed by the harness ([Best practices](https://code.claude.com/docs/en/best-practices)) | The Stop hook, not a sentence in `AGENTS.md`, catches a change that left its page behind |
+| Plans are first-class artifacts | OpenAI: complex work is captured in execution plans with progress and decision logs, checked into the repository beside completed plans and known debt | `plans/` holds one plan per piece of work with both logs; a finished plan moves to `history/`; debt is a labeled backlog item |
+| Collect garbage on a schedule | OpenAI runs a recurring documentation-gardening agent. Anthropic's "dreaming" pass corrects notes against ground truth, and one such correction was the difference between finishing a task and never finishing it ([The components of agent memory](https://www.anthropic.com/research/components-of-agent-memory)) | `audit-agent-context` verifies pages against the code, merges duplicates and retires finished work; the checker warns when it is 30 days overdue |
+| Context files grow by small additions | Chatlatanagulchai et al.: 2,303 context files grow like configuration code ([arXiv 2511.12884](https://arxiv.org/abs/2511.12884)). Chroma: reliability falls as input grows ([Context rot](https://www.trychroma.com/research/context-rot)) | Most runs end with no edit. The audit removes lines, and the checker warns at the size triggers |
 | One owner per fact | Anthropic: several writers on one shared table kept 41 of 57 facts, one record per entity kept all 57 | The routing table names one owner per kind of evidence. Everything else links to it |
 | A wrong note costs more than a missing one | Anthropic: a wrong injected note reaches every session | An unknown stays unknown, a suggestion is never recorded as accepted, and the report lists what was not recorded |
 | Write behind an authority gate and an evidence gate | Anthropic's harness lets a session change the pass flag and nothing else ([Effective harnesses](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents)). MADR gives a decision a status and a supersession link ([MADR](https://adr.github.io/madr/)) | Only the person who decides makes a decision accepted. A behavior claim names its source and its check. A replaced decision is superseded, not edited |
 | Keep working state small and resumable | Anthropic: incremental sessions resume from a progress file and Git history. After compaction Claude Code restores the root startup file but not the pages ([Context window](https://code.claude.com/docs/en/context-window)) | `status.md` holds one checkpoint that is replaced, and it is updated before a session ends or compacts |
-| Team knowledge belongs in the repository | OpenAI: required team guidance belongs in `AGENTS.md` or checked-in documents, not in generated memory ([Memories](https://learn.chatgpt.com/docs/customization/memories)) | Machine-specific facts stay in local memory. The audit pass promotes facts every contributor needs |
-| Progressive disclosure | Both vendors and the [Agent Skills specification](https://agentskills.io/specification) | The body is 78 lines. The audit pass and the record outlines load only when needed |
+| Team knowledge belongs in the repository | OpenAI: required team guidance belongs in `AGENTS.md` or checked-in documents, not in generated memory ([Memories](https://learn.chatgpt.com/docs/customization/memories)) | Machine-specific facts stay in local memory. The audit promotes facts every contributor needs |
+| Progressive disclosure | Both vendors and the [Agent Skills specification](https://agentskills.io/specification) | The body is 81 lines. The record outlines load only when needed, and the audit is a separate skill |
 
 One tension is deliberate. Anthropic found that a restrictive writing rule removed much of the benefit of memory on strong models. This skill keeps a list of write rules anyway, because it edits documentation that a whole team and two tools share, where a wrong edit costs more than in an agent's private notes.
 
 ## Evidence from test runs
 
-Runs on 8 December 2026 with Claude Code 2.1.332 (Sonnet agents) and Codex CLI 0.172.0 (GPT-6.2 Astra), one run per case, in throwaway repositories and clones.
+Script checks on 9 December 2026, this version, Python 3.15.2 on Windows 11, in a five-file Git repository with one module page:
+
+| Check | Result |
+| --- | --- |
+| `scripts/test_check_context.py`, `scripts/test_context_hook.py` | Passed |
+| Code changed, module page untouched, Stop hook run as a process | Reply `{"decision": "block", ...}` naming the page; a second run on the same change printed nothing |
+| The same change committed without the page | Checker warning: 1 referenced file committed without this page since the recorded commit |
+| The document named in a `<!-- source: -->` comment changed | `--changed` listed the page |
+| The module's directory renamed | 3 errors, each with its fix: the pointer rule's glob and two paths |
+
+Agent runs of the previous version (before the Stop hook, execution plans, the pages for security and reliability, and the separate audit skill), on 8 December 2026 with Claude Code 2.1.332 (Sonnet agents) and Codex CLI 0.172.0 (GPT-6.2 Astra), one run per case, in throwaway repositories and clones.
 
 | Case | Result |
 | --- | --- |
@@ -125,17 +147,18 @@ Runs on 8 December 2026 with Claude Code 2.1.332 (Sonnet agents) and Codex CLI 0
 | The same session without the skill | The same gates held, but the agent renamed the module page, added a decision for the rename and edited 14 files |
 | The same session under Codex, skill not named | Codex selected the skill by itself; the same gates held; checker 0 errors |
 | Clone of a real frontend, code change plus an approved decision | Five pages edited, 9 lines added and 3 removed, in the repository's own format; the same fact corrected in the three pages that repeated it |
-| Audit of a clone of a real backend | 15 checker errors reduced to 0 with 7 lines changed; claims sampled against the code; size warnings reported as questions |
+| Audit of a clone of a real backend, with the audit pass that is now `audit-agent-context` | 15 checker errors reduced to 0 with 7 lines changed; claims sampled against the code; size warnings reported as questions |
 
 Observed variations: one run filed the agent's own unanswered proposal as a backlog proposal and another recorded nothing, both of which the skill allows. Under Codex the rename was also recorded as a decision. In the audit, 1 of 16 repository prefixes the agent inferred named a file that does not exist; the sibling repositories were not available in that test.
 
 ## Limits
 
-- The context changes only when the skill runs. The checker catches a moved or deleted path by itself, but not a value that changed in the code.
+- The Stop hook raises a change only when a page references the changed file. A new feature made only of new files is caught by the skill description, not by the hook.
+- The checker compares paths and commits, not meaning. A value that changed in the code is found by the staleness warning and then by the audit.
 - A path written as `<repository>:<path>` is not verified.
-- Each case was run once. Results can vary between runs and models.
-- The skill does not install a CI job or a hook. Add the checker to the repository's check runner to enforce it.
+- Each agent case was run once, on the previous version. This version's new routes are covered by the script checks only.
+- The hook is installed per device by `install.py`. The skill does not install a CI job; add the checker to the repository's check runner to enforce it there.
 
 ## Install
 
-See the [repository README](../README.md#install-on-a-device). The two skills are installed together, because create runs the checker that ships with update.
+See the [repository README](../README.md#install-on-a-device). The three skills are installed together, because create and audit run the checker that ships with update.
