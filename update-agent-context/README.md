@@ -81,7 +81,7 @@ python "$HOME\.agents\skills\update-agent-context\scripts\check_context.py" .
 
 | Kind | What it reports |
 | --- | --- |
-| Error, exit code 1 | A link target that does not exist; a `CLAUDE.md` that does not import `AGENTS.md`; an unresolved merge marker; a path that is not in the repository, in a code span, inside a command or in a `<!-- source: path -->` comment; a pointer rule whose glob matches no file; an invalid decision status; a supersession recorded on one side only |
+| Error, exit code 1 | A link target that does not exist; a `CLAUDE.md` that does not import `AGENTS.md`; an unresolved merge marker; a path that is not in the repository, in a code span, inside a command or in a `<!-- source: path -->` comment; a pointer rule whose glob matches no file; an invalid decision status; a supersession recorded on one side only; a Codex instruction chain over 32 KiB, counted as Codex loads it: `~/.codex/AGENTS.md`, then one `AGENTS.md` per folder from the root down to each folder that has one |
 | Warning | Startup files over 8 KiB; a page over 20 kB; an active page with no route from the startup files; a referenced file committed without the page since the page's `Checked at revision` commit; a module with no row in a filled `quality.md`; the last audit record older than 30 days |
 | Count | Pages that still start a line with `Nothing recorded yet.` |
 
@@ -198,7 +198,7 @@ Observed variations: one run filed the agent's own unanswered proposal as a back
 - The Stop hook raises a change only when a page references the changed file. A new feature made only of new files is caught by the skill description, not by the hook.
 - The checker compares paths and commits, not meaning. A value that changed in the code is found by the staleness warning and then by the audit.
 - A path written as `<repository>:<path>` is not verified.
-- This version was run eight times on one scenario in one small repository: Sonnet twice, Haiku four times, Opus once and Codex once. Only the last three Haiku runs and the Opus run used the text that ships. The Stop hook ran live under Codex and not under Claude Code.
+- This version was run eight times on one scenario in one small repository: Sonnet twice, Haiku four times, Opus once and Codex once. Only the last three Haiku runs and the Opus run used the text that ships. The trigger test (`evals/triggers.md`) put the five update requests to Haiku, Sonnet, Opus and Codex: all chose this skill.
 - Invoking the skill is not certain. A repository whose `AGENTS.md` was scaffolded before 9 December 2026 carries the weaker line; the audit does not rewrite it, so change that line by hand.
 - Codex loads a hooks file inside a repository only when it trusts that project, and runs a hook only after `/hooks`; it asks again when the hook entry changes.
 - The hook is installed per device by `install.py`. The skill does not install a CI job; add the checker to the repository's check runner to enforce it there.

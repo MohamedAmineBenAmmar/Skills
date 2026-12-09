@@ -25,7 +25,7 @@ Three scripts carry what must not depend on the model:
 | Script | Role |
 | --- | --- |
 | `create-agent-context/scripts/scaffold.py` | Creates missing files in create-only mode, so nothing existing is overwritten |
-| `update-agent-context/scripts/check_context.py` | The context checker: 9 errors and 7 warnings, each message ending with its fix |
+| `update-agent-context/scripts/check_context.py` | The context checker: 10 errors and 7 warnings, each message ending with its fix |
 | `update-agent-context/scripts/context_hook.py` | The Stop hook for both tools. Silent in a repository without `agent-context/` |
 
 `evals/` holds two sample repositories and five scenarios with pass criteria, to rerun after a change to a skill or with a new model. `ALIGNMENT.md` maps the skills to the published guidance, row by row, with what is only partly met.
@@ -67,6 +67,17 @@ The installer copies every skill to `~/.agents/skills/`, links each into `~/.cla
 | `--remove-hooks` | Remove the Stop hook from both tools |
 
 Start a new Claude Code or Codex session afterwards.
+
+## Run in a build pipeline
+
+Wiring a pipeline is up to each repository. Two places fit, and neither changes a file:
+
+| Stage | Command, from the repository root | Effect |
+| --- | --- | --- |
+| Pull request check, beside lint and tests | `python <skills>/update-agent-context/scripts/check_context.py . --strict` | Fails the build on a broken link, a missing path, a pointer rule matching nothing, a Codex instruction chain over 32 KiB, or with `--strict` any warning, such as a page whose code changed without it |
+| Before a release, or by hand | `codex exec -s read-only "Audit the agent context of this repository. Report only; change no file."` or the same request with `claude -p` | A report of broken rules, wrong claims and stale pages. You decide what to change |
+
+`<skills>` is a clone of this repository in the job. The staleness warning compares Git revisions, so check out the full history (`fetch-depth: 0` on GitHub Actions). Claude Code in a pipeline signs in with `ANTHROPIC_API_KEY`, or with `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`.
 
 ## Update a device
 

@@ -3,7 +3,8 @@
 Errors (exit 1): missing link target, CLAUDE.md that does not import AGENTS.md,
 unresolved merge marker, path not found in the repository (code span or
 `<!-- source: path -->` comment), path-scoped rule whose glob matches no file,
-invalid decision status, one-sided supersession.
+invalid decision status, one-sided supersession, Codex instruction chain over
+32 KiB (global file plus one AGENTS file per folder from the root down).
 Warnings (exit 0, or 1 with --strict): startup files over budget, page over
 budget, active page unreachable from the entry files, referenced files committed
 without the page since the revision it was checked at, module without a quality grade,
@@ -13,6 +14,7 @@ Every message ends with its fix.
 """
 import argparse
 import fnmatch
+import os
 import re
 import subprocess
 import sys
@@ -35,6 +37,8 @@ CHECKED = re.compile(r"Checked at revision \x60?([0-9a-f]{7,40})\b", re.I)
 DATED = re.compile(r"^\d{4}-\d{2}-\d{2}")
 STATUSES = {"proposed", "accepted", "rejected", "deprecated", "superseded"}
 ENTRY = ("AGENTS.md", "AGENTS.override.md", "CLAUDE.md")
+# Codex's project_doc_max_bytes default: files past it are not loaded.
+CODEX_LIMIT = 32768
 # Dated evidence, vendor references and generated output are not verified.
 UNCHECKED = {"archive", "history", "references", "generated"}
 MARKER = "Nothing recorded yet."
@@ -54,6 +58,23 @@ def active_files(root, context):
         )
         files.update((root / tool / "rules").rglob("*.md"))
     return sorted(path for path in files if path.is_file())
+
+
+def codex_chains(root):
+    """Yield (folder, bytes) for each folder with an AGENTS file: what Codex loads when started there."""
+    def pick(folder):
+        for name in ("AGENTS.override.md", "AGENTS.md"):
+            path = folder / name
+            if path.is_file() and path.stat().st_size:
+                return path.stat().st_size
+        return 0
+    base = pick(Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex"))
+    for folder, dirs, _ in os.walk(root):
+        dirs[:] = [d for d in dirs if not d.startswith(".") and d != "node_modules"]
+        here = Path(folder)
+        if pick(here):
+            parts = here.relative_to(root).parts
+            yield here, base + sum(pick(root.joinpath(*parts[:i])) for i in range(len(parts) + 1))
 
 
 def expand(pattern):
@@ -249,6 +270,10 @@ def main(argv=None):
     startup_bytes = sum(path.stat().st_size for path in startup)
     if startup_bytes > args.budget_startup:
         warnings.append(f"startup files total {startup_bytes} bytes, budget {args.budget_startup}: demote detail to a page or a scoped rule")
+    for folder, size in codex_chains(root):
+        if size > CODEX_LIMIT:
+            where = folder.relative_to(root).as_posix() if folder != root else "."
+            errors.append(f"{where}: Codex instruction chain is {size} bytes, over the {CODEX_LIMIT} it loads (global file included): demote detail to a page or a scoped rule")
     reached, queue = set(entry), list(entry)
     while queue:
         for target in links.get(queue.pop(), ()):

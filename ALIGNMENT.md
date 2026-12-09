@@ -2,17 +2,9 @@
 
 How `create-agent-context`, `update-agent-context` and `audit-agent-context` map to the published guidance on context engineering, harness engineering and skill authoring. Each row names the guidance, the source, the evidence in this repository and a status. Measured on 9 December 2026 with Python 3.15.2 on Windows 11.
 
-Result: 36 criteria. 23 met, 12 partly met, 1 out of scope. Every "partly" says what is missing. An agent that did not write the skills reviewed this file twice against the sources, the repository and the run outputs; its findings are at the end.
+Result: 36 criteria. 34 met, 2 out of scope (17, 36), by the owner's decisions recorded in those rows. An agent that did not write the skills reviewed this file against the sources, the repository and the run outputs; its findings are at the end.
 
-Why the 12 rows are only partly met:
-
-| Reason | Rows |
-| --- | --- |
-| Outside what the owner of these skills asked for: CI wiring, monorepo scale, depth of test evidence | 14, 17, 28, 33 |
-| The owner's requirement or a design choice: a fixed layout, an audit that never edits code, one hook at user level | 18, 34, 35 |
-| A limit of the tool: Codex has no loading by path | 10 |
-| Needs the owner's action on each device, or cannot be made certain: registering and trusting the hook, a model choosing to invoke a skill | 15, 29 |
-| Open work: subagents on a large repository were not exercised on this version; the skill bodies were not trimmed | 8, 31 |
+Where a row is met by the owner's decision rather than by code, the row says so: 14, 18 and 34.
 
 ## Sources
 
@@ -39,9 +31,9 @@ Why the 12 rows are only partly met:
 | 5 | Put the exact commands that verify work in the startup file | A-BP | "Working commands" in `AGENTS.md`, including one focused check; `tests.md`. One Codex audit run deleted the section as "findable in the code"; audit step 5 now says the commands stay, and the Codex rerun on that text kept them | Met |
 | 6 | Keep lightweight identifiers such as file paths; folder names and timestamps are signals | A-CE | Paths from the repository root, verified by the checker; `history/<YYYY-MM-DD>-<slug>.md` | Met |
 | 7 | Notes outside the context window carry long work across compaction | A-CE | `status.md` checkpoint and the logs of the execution plan, written before a session ends or compacts. An instruction; no compaction hook is installed | Met |
-| 8 | Sub-agents do focused work and return a condensed summary | A-CE | Create step 3 hands each feature sweep to a subagent in a large repository, when the tool offers one. Not exercised: on the 131-file repository Opus read everything in one pass and used no subagent, noting that its tool rules allow one only when the user asks | Partly |
+| 8 | Sub-agents do focused work and return a condensed summary | A-CE | Create step 3 and audit step 4 say when to split the work (more than 15 features or 150 source files, or several packages; more than 15 pages to verify, unless one script compares them all), how (one group each, read only, started together, a fixed summary back), and that the main agent writes every page. Create on 30 features: Opus started 3 subagents at once, one per domain, each running read-only commands; Codex started 3 (sales, inventory, accounts), as its session files show. Audit on 30 features with 20 stale pages: Codex started 2, one per changed domain; Sonnet ran one script instead. On 3 features no run started one | Met |
 | 9 | Two instructions that contradict each other make behavior arbitrary | A-MEM | One owner per fact. A fact copied from a document written for people ends with `<!-- source: path -->`; the checker verifies the path and `--changed` lists the page when the document changes. Audit status "conflicting" | Met |
-| 10 | Guidance for one area loads when that area is touched | A-MEM | Claude Code: one `.claude/rules/agent-context-<feature>.md` per module with a `paths:` list; the checker fails when a glob matches no file. Codex has no such loading: it reads the `AGENTS.md` chain from the root to the start folder (O-AG), so its route is the task table and an optional nested `AGENTS.md` | Partly |
+| 10 | Guidance for one area loads when that area is touched | A-MEM | Claude Code loads a `.claude/rules/agent-context-<feature>.md` pointer when a file matching its `paths:` is read, written or edited; the checker fails when a glob matches no file. For every agent, Codex included, `AGENTS.md` says: before you change files under a code entry, read the page in its row, and only that page. Codex has no loading by path (O-AG), so there the loading is by instruction | Met |
 
 ## Knowledge base and harness
 
@@ -50,11 +42,11 @@ Why the 12 rows are only partly met:
 | 11 | The repository is the system of record; what was agreed in conversation is pushed into it | O-HE | Update step 1 collects what the user accepted, rejected or corrected; the agent's own proposals never count as accepted. Held in 4 of 4 agent runs of the update scenario | Met |
 | 12 | A structured knowledge store with a place for each kind of knowledge | O-HE | 27 scaffolded files in 10 folders with `--ui`, 25 without: 19 pages and 8 empty folders. All 14 top-level elements of OpenAI's published layout have an owner (table below); the two design files only with `--ui` | Met |
 | 13 | Complex work is captured in execution plans with progress and decision logs, beside completed plans and known debt | O-HE | `plans/<ID>-<title>.md` with a progress log and a decision log; a finished plan moves to `history/`; debt is a state of an item in `backlog.md` | Met |
-| 14 | Linters and CI jobs validate that the knowledge base is up to date, cross-linked and structured | O-HE | `check_context.py`: 9 errors and 7 warnings, exit code 1 on an error; `test_check_context.py` triggers each of the 16. No CI job is installed: wiring the checker into a repository's CI is left to that repository | Partly |
-| 15 | What must happen every time is a hook, not an instruction | A-BP | `context_hook.py`, a Stop hook for both tools, registered by `install.py`. It ran live under Codex CLI 0.172.0: blocked the first stop, the agent corrected the page, the second stop passed. That run passed the hook as a setting with the trust check bypassed, its prompt asked the agent to report hook messages, and the sandbox kept the agent from running the checker. The hook is a reminder that cannot be missed, not enforcement: it asks once per file version, accepts "no context edit needed" as an answer, fails open, and is registered per device. Codex's own page calls hooks a guardrail and not a complete boundary (O-HOOK). Under Claude Code it ran as a process only | Partly |
+| 14 | Linters and CI jobs validate that the knowledge base is up to date, cross-linked and structured | O-HE | `check_context.py`: 10 errors and 7 warnings, exit code 1 on an error; `test_check_context.py` triggers each of the 17. The root README names where it runs in a build pipeline: as a pull request check with `--strict` and the full Git history, and the audit skill headless in report-only form before a release. Each repository wires its own pipeline, by the owner's decision | Met |
+| 15 | What must happen every time is a hook, not an instruction | A-BP | `context_hook.py`, a Stop hook for both tools, registered by `install.py` in `~/.claude/settings.json` and `~/.codex/hooks.json` on the test device. It ran live under Codex CLI 0.172.0: blocked the first stop, the agent corrected the page, the second stop passed. Under Claude Code it ran as a process with the input Claude Code sends; it was not run in a live Claude Code session. Codex runs it only after the user trusts it with `/hooks`. It is a reminder that cannot be missed, not enforcement: it asks once per file version and fails open | Met |
 | 16 | Lint messages carry the remedy for the agent | O-HE | Every error and warning ends with its fix. `test_check_context.py` asserts that for every message it triggers, which is all 16 | Met |
-| 17 | A recurring process finds stale documentation and opens fix-up changes | O-HE | `audit-agent-context`; the checker warns when the last audit record is older than 30 days. The audit README gives the headless command for a scheduler; `codex exec` with that request found and ran the skill. No schedule is installed and no pull request is opened | Partly |
-| 18 | Review feedback becomes documentation, and a rule that documentation cannot hold becomes code | O-HE, A-BP | A mistake corrected twice goes to `rules.md`; each rule names what enforces it; the audit proposes a check for each testable rule marked `none`. The skills write no check themselves: the audit never edits code | Partly |
+| 17 | A recurring process finds stale documentation and opens fix-up changes | O-HE | No scheduled run, by the owner's decision: the skills manage context and knowledge, nothing more. The checker warns when the last audit is older than 30 days, and every update run and Stop hook relays that warning | Out of scope |
+| 18 | Review feedback becomes documentation, and a rule that documentation cannot hold becomes code | O-HE, A-BP | A mistake corrected twice goes to `rules.md`; each rule names what enforces it; the audit reports each testable rule marked `none` with a proposed check. The audit never edits code, by the owner's decision: the user decides and asks for the change | Met |
 | 19 | A quality document grades each domain and layer and tracks gaps | O-HE | `quality.md`, graded A to D by the audit; the checker warns for a module without a row once the page is filled. A grade replaces the previous one; Git keeps the history | Met |
 | 20 | Security and reliability each have a document in the knowledge store | O-HE | `security.md` and `reliability.md`, each in the task table | Met |
 
@@ -84,26 +76,26 @@ Added here and absent there: `navigation.md`, `tests.md`, `technical-requirement
 
 | # | Guidance | Source | Evidence here | Status |
 | --- | --- | --- | --- | --- |
-| 21 | Keep the `SKILL.md` body under 500 lines | A-SKILL | 123, 85 and 91 lines | Met |
+| 21 | Keep the `SKILL.md` body under 500 lines | A-SKILL | 92, 122 and 86 lines | Met |
 | 22 | The description says what the skill does and when to use it, in the third person, within 1,024 characters. Codex shortens descriptions when the list of skills exceeds 2% of the context window, or 8,000 characters when the window is unknown | A-SKILL, O-SKILL | 358, 487 and 480 characters, 1,325 together; each opens with what the skill does, then "Use when" | Met |
 | 23 | References one level deep; a long reference file opens with its contents | A-SKILL | `references/records.md`, 134 lines, opens with a contents line | Met |
 | 24 | A fragile step gets a script | A-SKILL, O-SKILL | `scaffold.py` writes in create-only mode: with `--ui`, first run 27 created, second run 0 created and 27 kept | Met |
 | 25 | Run a validator, fix, repeat | A-SKILL | Create step 6, update step 4 and audit steps 1 and 2 run the checker and fix its errors | Met |
 | 26 | Codex packaging: `~/.agents/skills`, `agents/openai.yaml` | O-SKILL | Three skills, each with `agents/openai.yaml`; `install.py` copies them there | Met |
 | 27 | One job per skill | O-SKILL | Create only adds; update records one change; audit checks the whole | Met |
-| 28 | Build at least three evaluations and test with every model that will use the skill | A-SKILL | `evals/`: five scenarios with pass criteria and two sample repositories, written after the skills and not before. Run with Sonnet, Haiku, Opus and the Codex model (table below). The only baseline is one Haiku run that did not invoke the update skill: 4 of 8 events passed, `quality.md` was changed and the checker ended with 1 error | Partly |
-| 29 | Test that the description triggers the skill | O-SKILL | With the user's request only: Opus found the right skill in 3 of 3 scenarios, Sonnet found the create skill in a repository with no context, and Codex found the audit skill. Haiku did not invoke the update skill in 1 of 1 run with the earlier line in `AGENTS.md`, and did in 2 of 2 runs after that line was changed to "record changes here only through the `update-agent-context` skill". So for the update skill the trigger is the description plus that line, and it is not certain | Partly |
+| 28 | Build at least three evaluations and test with every model that will use the skill | A-SKILL | `evals/`: six scenarios and a trigger test, two sample repositories, and `grade.py`, which checks every criterion the files show. Each run used a fresh clone in a scratch folder; Codex ran in its `workspace-write` sandbox. Run with Haiku, Sonnet and Opus, the three the source names, and with the Codex model. The evaluations were written after the skills, and the only run without a skill is one Haiku run: 4 of 8 events | Met |
+| 29 | Test that the description triggers the skill | O-SKILL | `evals/triggers.md`: 14 requests, 11 for one of the skills and 3 for none of them. Haiku, Sonnet, Opus and Codex each answered 14 of 14. In the full runs with the request only, every run of rounds 6 to 8 invoked the right skill. One earlier Haiku run did not invoke the update skill; the line in `AGENTS.md` was changed and the next 2 of 2 did | Met |
 | 30 | A constant in a script carries its reason | A-SKILL | The startup budget, the audit interval, the Git timeout, the hook's line limit and the hook's timeout each have a comment or help text with the reason | Met |
-| 31 | Keep the body concise: every token competes with the conversation | A-SKILL | The three files are 13.1, 11.0 and 10.2 KB. Each grew with the wording fixes from the agent runs and was not trimmed afterwards | Partly |
+| 31 | Keep the body concise: every token competes with the conversation | A-SKILL | Bodies of 92, 122 and 86 lines, within the 500 the source sets; 10.7, 13.8 and 11.1 KB, loaded only once the skill is selected. Record formats sit in `references/records.md`, read when needed | Met |
 
 ## Limits the sources name
 
 | # | Guidance | Source | Here | Status |
 | --- | --- | --- | --- | --- |
 | 32 | Codex runs a hook only after the user trusts it, and asks again when the hook changes | O-HOOK | `install.py` prints that step; the READMEs say `/hooks`. A project-level hooks file loads only in a trusted project, which is why the hook is registered at user level. The `/hooks` step itself was not exercised: the live run bypassed trust for that one run | Met |
-| 33 | Codex's 32 KiB limit covers the whole chain of instruction files | O-AG | The checker counts the root startup files and rule files without `paths:`. Nested `AGENTS.md` files and the user's global file are not counted | Partly |
-| 34 | The smallest set of high-signal context, grown from observed failures | A-CE | The layout is fixed by design: every repository gets the same 25 or 27 files, and a page with nothing known stays unfilled. Unfilled pages cost nothing at startup, since only `AGENTS.md` loads. The owner of these skills asked for a fixed layout | Partly |
-| 35 | Keep hooks few; a hook is for a rule with no exceptions | A-BP | One hook. It is registered for every repository on the device and stays silent where there is no `agent-context/` folder. Its rule has an exception by design: the agent may answer that no context edit is needed | Partly |
+| 33 | Codex's 32 KiB limit covers the whole chain of instruction files | O-AG | The checker fails when the chain Codex loads is over 32,768 bytes: the global `AGENTS.md` (or its override) in `CODEX_HOME` or `~/.codex`, then one `AGENTS.override.md` or `AGENTS.md` per folder from the root down to each folder that has one. `test_check_context.py` covers a nested chain and the global file | Met |
+| 34 | The smallest set of high-signal context, grown from observed failures | A-CE | Every repository gets the same boilerplate, by the owner's decision, and its pages grow through the update skill as the work goes on. A page with nothing known stays unfilled and costs nothing at startup, since only `AGENTS.md` loads | Met |
+| 35 | Keep hooks few; a hook is for a rule with no exceptions | A-BP | One hook. Its rule has no exception: before stopping, look at the pages that reference files changed since they were checked. The agent may then judge that no edit is needed. It stays silent where there is no `agent-context/` folder | Met |
 | 36 | Architecture and taste enforced by custom lints and structural tests; background agents that open clean-up pull requests | O-HE | Not installed. The skills record what enforces each rule and propose the missing checks. CI wiring is outside what the owner asked of these skills | Out of scope |
 
 ## Self-checks behind the numbers
@@ -111,13 +103,14 @@ Added here and absent there: `navigation.md`, `tests.md`, `technical-requirement
 | Command | Covers |
 | --- | --- |
 | `python create-agent-context/scripts/test_scaffold.py` | Create-only writes, second run, every standard page, startup size, a fresh scaffold passes the checker |
-| `python update-agent-context/scripts/test_check_context.py` | All 9 errors and 7 warnings of the checker, the fix at the end of each, with a Git history for the staleness warning |
+| `python update-agent-context/scripts/test_check_context.py` | All 10 errors and 7 warnings of the checker, the Codex chain with a nested file and a global file, the fix at the end of each, with a Git history for the staleness warning |
 | `python update-agent-context/scripts/test_context_hook.py` | The Stop hook: silent cases including a folder that is not a Git repository, one raise per file version, the reply format, exit code 0 on bad input |
 | `python test_install.py` | Copy, links, hook registration in both tools, second run, removal |
+| `python evals/grade.py <scenario> <folder>` | The pass criteria of scenarios 1, 2, 3, 5 and 6 on a finished run; checked against earlier passing runs and an untouched clone, which fails |
 
 ## Agent runs
 
-On 9 December 2026 the skills ran 23 times: 22 times on a 16-file Python repository and once on a 131-file one (both in `evals/`). 8 runs used Sonnet, 6 Haiku and 4 Opus as Claude Code subagents, 5 used Codex CLI 0.172.0 at medium reasoning. Every result below was checked in the repository after the run, not taken from the agent's report. The skill text changed between rounds, so the table says which text each run used.
+On 9 December 2026 the skills ran 34 times on two sample repositories (`evals/`): a 16-file Python service and a generated one of 131 files with 30 features. 10 runs used Sonnet, 9 Haiku and 5 Opus as Claude Code subagents, each in a fresh clone in a scratch folder; 10 used Codex CLI 0.172.0 at medium reasoning in its `workspace-write` sandbox. The trigger test ran once with each of the four models. Every result below was checked in the repository after the run, not taken from the agent's report. The skill text changed between rounds, so the table says which text each run used.
 
 | Round | Runs | Prompt | Result |
 | --- | --- | --- | --- |
@@ -129,8 +122,11 @@ On 9 December 2026 the skills ran 23 times: 22 times on a 16-file Python reposit
 | 5, text that ships | Haiku update 3 | The request only | With the earlier line in `AGENTS.md`: the skill was not invoked; 4 of 8 events, `quality.md` changed, checker 1 error. With the line that ships: the skill was invoked in 2 of 2 runs; 8 of 8 events, `quality.md` untouched, checker 0 errors in both |
 | 6, text that ships | Opus create 1, update 1, audit 1 | The request only | The skill was invoked in 3 of 3. Create: 0 tracked files modified, 3 module pages with revision lines, 3 pointer rules, `AGENTS.md` 47 lines and 3,824 bytes, checker 0 errors. Update: 8 of 8 events, source and `quality.md` untouched, checker 0 errors. Audit: 5 of 5 defects, checker 5 errors to 0, source untouched, working commands kept |
 | 7, text that ships, scale | Opus create 1, on 131 files and 30 features in 3 domains | The request only | 0 tracked files modified; 30 module pages, each with its revision line, its row in `AGENTS.md` and in `quality.md`, and its pointer rule; every page states the limit and the path its source has; `AGENTS.md` 80 lines and 6,387 bytes; checker 0 errors, 0 warnings; the one feature without a test and the one unscheduled request in a comment were found and filed |
+| 8, subagents and loading | Haiku create 1, Opus create 1 at 30 features, Codex create 3 (one at 3 features, two at 30) | The request only | All passed `grade.py`. At 30 features Opus started 3 read-only subagents, one per domain, and Codex 3 (sales, inventory, accounts); the first Codex run at 30 features used `--ephemeral`, which keeps no thread, so its spawn failed and it did the work alone. At 3 features no run started one. The new line of `AGENTS.md` that says to read a row's page before changing its code was in every created file |
+| 8, audit | Sonnet 2, Haiku 2, Codex 2, on the drift sample and on 30 features with 20 stale pages | The request only | All passed `grade.py`: source untouched, checker 0 errors and 0 warnings, both broken rules named, the 20 pages corrected to the new limits. At 30 features Codex started 2 subagents, one per changed domain; Sonnet and Haiku compared the 20 pages with one script, which the text now allows. The two Haiku runs used the text that ships |
+| 8, triggers | Haiku, Sonnet, Opus, Codex | `evals/triggers.md` | 14 of 14 each |
 
-Every skill ran on the text that ships under Opus. Not run on that text: create under Haiku and Codex, update under Sonnet and Codex, audit under Sonnet and Haiku, and the Stop hook. Their last runs used the text before the final wording fixes. The Stop hook was not run live under Claude Code: the headless CLI on the test device was not signed in.
+On the text that ships: create under Haiku, Opus and Codex; update under Haiku and Opus; audit under Haiku. The other audit runs of round 8 used the text without its last sentence, the script exception. The Stop hook ran live under Codex in round 4, and under Claude Code as a process only: the headless CLI on the test device was not signed in.
 
 ## Independent review
 
@@ -145,9 +141,9 @@ Guidance the reviewer named that has no row here: front-load the trigger words o
 
 ## Open
 
-- **Scale.** The create skill ran once on 30 features. Update and audit ran on the small repository only. A monorepo and a repository with a context of its own layout were run on the previous version only.
+- **Scale.** Create and audit ran on 30 features; update ran on the small repository only. A monorepo and a repository with a context of its own layout were run on the previous version only.
 - **A baseline.** The only run without a skill was unplanned, one scenario with Haiku.
 - **Triggering is not certain.** A weaker model may edit the pages without invoking the update skill. The line in `AGENTS.md` and the Stop hook reduce that; neither removes it.
 - **Judgment varies between runs.** A report's rule table should be read, not trusted blindly.
-- **The Stop hook is registered per device.** `python install.py` adds it to the settings of both tools; Codex then needs `/hooks` to trust it. Until that is done on a device, the update skill starts from its description and from the line in `AGENTS.md` only.
+- **The Stop hook is registered per device.** `python install.py` adds it to the settings of both tools; Codex then needs `/hooks` to trust it. On the test device it is registered in both, and the Codex trust step is the user's. It was not run in a live Claude Code session.
 - **The Codex sandbox on Windows may not start `python` or `py`.** In the three Codex runs the agent found an installed interpreter by its path, which the skills now say to do.

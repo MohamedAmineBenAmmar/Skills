@@ -35,21 +35,11 @@ A rule is never reported as holding without the search or the check result that 
 | Claude Code | `/audit-agent-context` | When the request matches the description in `SKILL.md` |
 | Codex | `$audit-agent-context` | When the request matches the description |
 
-The checker warns when the newest record under `history/` with `audit` in its name is older than 30 days, so every update run and every Stop hook that reports an error brings the reminder. To run the audit on a timer instead, use the scheduler of either tool: `/schedule` in Claude Code, [scheduled tasks](https://developers.openai.com/codex/automations) in Codex.
+The checker warns when the newest record under `history/` with `audit` in its name is older than 30 days, so every update run and every Stop hook that reports an error brings the reminder.
 
-## Run it on a schedule
+## Run it in a build pipeline
 
-The checker only reminds. To run the audit unattended, start either tool headless from a scheduler or a CI job inside the repository, then review the diff it leaves:
-
-~~~powershell
-claude -p "Audit the agent context of this repository."
-~~~
-
-~~~powershell
-codex exec -s workspace-write "Audit the agent context of this repository."
-~~~
-
-The Codex form was run on 9 December 2026 and found this skill from that request. Claude Code also has a built-in `/doctor prompt-audit` (from v2.1.283) that checks instruction files for references that no longer exist and for contradictions. It does not compare rules with the code or grade modules, so the two complement each other.
+See "Run in a build pipeline" in the [repository README](../README.md): the checker as a pull request check, and this skill headless in report-only form before a release. `codex exec` with an audit request found and ran this skill on 9 December 2026. Claude Code also has a built-in `/doctor prompt-audit` (from v2.1.283) that checks instruction files for references that no longer exist and for contradictions. It does not compare rules with the code or grade modules, so the two complement each other.
 
 ## Guarantees
 
@@ -117,11 +107,13 @@ On the text that ships, Codex got the user's request only. It found the skill an
 
 The procedure descends from the audit pass of `update-agent-context`, which one agent run on 8 December 2026 used on a clone of a real backend: 15 checker errors reduced to 0 with 7 lines changed.
 
+Round 8, in sandboxes, graded by `evals/grade.py`: six audits, all passed. On 30 features with 20 stale pages, Codex started 2 read-only subagents, one per changed domain, and corrected all 20 pages; Sonnet and Haiku compared the 20 pages with one script and did the same. Source untouched in every run.
+
 ## Limits
 
 - Whether a rule holds is judged by the agent from a search or a check result. A rule that no search can express gets the status the evidence supports, which may be "holds, unenforced" with the search named.
 - The audit does not fix code. A broken rule becomes a backlog item.
-- The seven agent runs used one small repository with planted defects: Sonnet three times, Haiku once, Opus once and Codex twice. Only the last Codex run and the Opus run used the text that ships. The skill was not run on a large repository. One run misjudged a rule before the wording was tightened, so read the rule table of a report before acting on it.
+- Thirteen agent runs: on the small repository with planted defects (Sonnet four times, Haiku twice, Opus once, Codex three times) and on 30 features with 20 stale pages (Sonnet, Haiku and Codex once each). Only the two latest Haiku runs used the text that ships; the round-8 runs before them lacked its last sentence, the script exception.
 
 ## Install
 

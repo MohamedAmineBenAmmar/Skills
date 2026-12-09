@@ -1,11 +1,15 @@
 """Self-check for check_context.py: python test_check_context.py"""
 import contextlib
 import io
+import os
 import subprocess
 import tempfile
 from pathlib import Path
 
 import check_context
+
+# The user's own ~/.codex/AGENTS.md must not change the results.
+os.environ["CODEX_HOME"] = tempfile.mkdtemp()
 
 ADR = "---\nstatus: {status}\n{extra}---\n# Decision\n"
 FIXES = {"repoint", "keep", "use", "create", "add", "name", "demote", "split", "grade", "re-verify", "run"}
@@ -123,6 +127,20 @@ with tempfile.TemporaryDirectory() as folder:
     code, out = run(root)
     assert code == 1 and "path not found in this repository: docs/adr/0001.md: repoint it" in out, out
     write(root, "docs/adr/0001.md", "")
+
+    # Codex loads the global file and one AGENTS file per folder from the root down, up to 32 KiB.
+    write(root, "pkg/sub/AGENTS.md", "x" * 20000)
+    code, out = run(root)
+    assert code == 0, out
+    write(root, "pkg/AGENTS.md", "x" * 13000)
+    code, out = run(root)
+    assert code == 1 and "pkg/sub: Codex instruction chain is" in out and "pkg: Codex" not in out, out
+    (root / "pkg/AGENTS.md").unlink()
+    write(Path(os.environ["CODEX_HOME"]), "AGENTS.md", "x" * 13000)
+    code, out = run(root)
+    assert code == 1 and "pkg/sub: Codex instruction chain is" in out, out
+    (Path(os.environ["CODEX_HOME"]) / "AGENTS.md").unlink()
+    (root / "pkg/sub/AGENTS.md").unlink()
 
     # A path-scoped rule must match a file; a rule without paths counts as startup.
     write(root, ".claude/rules/agent-context-app.md", "---\npaths:\n  - \"src/{app,api}/**\"\n  - \"lib/**\"\n---\nRead `agent-context/index.md`.\n")

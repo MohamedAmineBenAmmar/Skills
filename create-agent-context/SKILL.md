@@ -55,7 +55,7 @@ Read in this order, and only as far as a page needs:
 5. Authentication, authorization, secret loading, logging and run scripts.
 6. Existing instructions, readme, requirement and decision documents, tracker references.
 
-In a large repository hand each feature sweep to a subagent when the tool offers one, and keep its summary.
+**Subagents.** When the repository has more than 15 features, more than 150 source files, or several packages or services, this skill asks you to split the feature sweeps (items 3 and 4) among subagents, if your tool offers them (the Agent tool in Claude Code, `spawn_agent` in Codex); start them without waiting to be asked. Give each one group of features, such as a domain, a package or a service, start them together, and wait for all. Each reads only and returns, per feature: purpose, entry point, the data it owns, each rule or limit with the file that states it, outside calls, the tests and what they leave unproven, and gaps, every item with its path. You write every page from those summaries after checking a few facts in the source. In a smaller repository read the code yourself: a subagent spends tokens of its own and adds nothing there.
 
 Sort every finding into one of three kinds and keep them apart on the page: **implemented** (seen in source, with its path), **intended** (stated by a requirement, a decision or the user, with its source), **verified** (exercised by a named check). Analysis alone establishes only the first kind.
 
