@@ -28,7 +28,7 @@ Three scripts carry what must not depend on the model:
 | `update-agent-context/scripts/check_context.py` | The context checker: 9 errors and 7 warnings, each message ending with its fix |
 | `update-agent-context/scripts/context_hook.py` | The Stop hook for both tools. Silent in a repository without `agent-context/` |
 
-`evals/` holds the sample repository and four scenarios with pass criteria, to rerun after a change to a skill or with a new model. `ALIGNMENT.md` maps the skills to the published guidance, row by row, with what is only partly met.
+`evals/` holds two sample repositories and five scenarios with pass criteria, to rerun after a change to a skill or with a new model. `ALIGNMENT.md` maps the skills to the published guidance, row by row, with what is only partly met.
 
 Run the checker by hand, or in the repository's check runner:
 

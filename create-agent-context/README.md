@@ -136,6 +136,8 @@ Under Codex the sandbox could not start `python`, `python3` or `py`. The agent f
 
 On the text that ships, Sonnet got the user's request only, in the repository without context. It found the skill from its description and passed: 0 tracked files modified, 3 module pages with their revision lines, 3 pointer rules, `AGENTS.md` 44 lines and 3,035 bytes, checker 0 errors and 0 warnings, `plan.md` left unfilled. Opus, the same way, also found the skill and passed: 0 tracked files modified, 3 module pages, 3 pointer rules, `AGENTS.md` 47 lines and 3,824 bytes, checker 0 errors and 0 warnings.
 
+At scale, on the text that ships: Opus got the same request in a generated repository of 131 files with 30 features in 3 domains (`evals/make_erp.py`). Result: 0 tracked files modified; 30 module pages, 30 pointer rules, 30 rows in `AGENTS.md` and in `quality.md`; each page states the limit and the path its source has; `AGENTS.md` 80 lines and 6,387 bytes; checker 0 errors and 0 warnings. It found the one feature without a test and the one unscheduled request left in a comment. It used no subagent.
+
 Agent runs of the previous version (before the pages for security, reliability, quality, plans, references and generated output, and before pointer rules), on 8 December 2026 with Claude Code 2.1.332 (Sonnet agents) and Codex CLI 0.172.0 (GPT-6.2 Astra), one run per case, in throwaway repositories.
 
 | Case | Result |
@@ -151,7 +153,8 @@ Observed variations: at 70 features the agent listed one row per domain in `AGEN
 ## Limits
 
 - The analysis establishes what the code does. What a feature is meant to do arrives later, through `update-agent-context`, from decisions and statements.
-- This version was run six times on one small repository: Sonnet three times, Haiku once, Opus once and Codex once. Only the last Sonnet run and the Opus run used the text that ships. It was not run on a large repository or on a repository that already has context; those cases were run once on the previous version.
+- This version was run seven times: six times on one small repository (Sonnet three times, Haiku, Opus and Codex once each) and once on 30 features (Opus). Only the last Sonnet run and the two Opus runs used the text that ships. It was not run on a repository that already has context; that case was run once on the previous version.
+- At 30 features the startup file reached 6,387 of the 8,192 bytes the checker allows, at one row per feature. Well above that, group the rows by domain in `AGENTS.md` and list the features in `navigation.md`.
 - Pointer rules are a Claude Code feature. Codex is routed by the task table in `AGENTS.md`.
 - The skill does not install a CI job. The Stop hook is installed per device by `install.py`, not per repository.
 

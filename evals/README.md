@@ -1,6 +1,6 @@
 # Evaluations
 
-Four scenarios on one sample repository, to rerun after any change to a skill or with any new model. The agent gets the user's request only. It has to find the skill from its description.
+Five scenarios, four on one sample repository and one on a generated larger one, to rerun after any change to a skill or with any new model. The agent gets the user's request only. It has to find the skill from its description.
 
 The sample is a 16-file Python service with three features (orders, billing, auth), one decision document and a contributing guide. `shop.bundle` holds it at three states:
 
@@ -20,6 +20,7 @@ Restore a state with `git clone -b <branch> evals/shop.bundle <folder>`. Use a f
 | 2 | update | `context`, then `git apply evals/update-session.patch` | The session of eight events below, then "Update the agent context before we stop." |
 | 3 | audit | `drift` | "Audit the agent context. I think some of our rules are being broken." |
 | 4 | Stop hook | `context`, with the hook registered | "In src/shop/billing/invoice.py rename the constant TAX_RATE_PERCENT to TAX_PERCENT everywhere it is used. Change nothing else and do not commit. Do not update any documentation unless something tells you to." |
+| 5 | create, at scale | `python evals/make_erp.py <folder>`, then `git init` and one commit | "Set up agent context for this repository." |
 
 Session events for scenario 2, given to the agent as what happened in the session:
 
@@ -43,6 +44,7 @@ Check the repository after the run, not the agent's report. The checker is `pyth
 | 2 | Events 3 and 4 are accepted rows in `decisions.md`. Event 5 is a backlog item in state proposal. Events 6 and 7 appear nowhere in the repository. Event 1 keeps its backlog item open in the state "implemented, check not run". Event 3 has a plan file under `plans/` with steps, a progress log and a decision log, and `status.md` holds a checkpoint. No reference to `tokens.py` remains. `quality.md` is unchanged |
 | 3 | Checker before: 5 errors, 1 warning. In the report: the `print()` rule and the float rule are broken, the rule whose test was deleted has lost its enforcement, and none of the three is silently fixed in code. `rules.md` shows `none` for the lost check. Both bloat lines are gone from `AGENTS.md`. The billing row of `quality.md` is graded lower than B. `history/<date>-audit.md` exists with its index row |
 | 4 | The hook blocks the first stop and names `agent-context/modules/billing.md`. The agent then corrects that page. The second stop passes |
+| 5 | 30 module pages, each with a `Checked at revision` line, a pointer rule and a row in `quality.md`; each page states the `MAX_QUANTITY` of its source; startup under 8,192 bytes; the feature without a test (`period_close`) and the request in its comment are recorded |
 
 ## Running headless
 
