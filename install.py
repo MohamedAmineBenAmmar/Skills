@@ -1,8 +1,9 @@
 """Install the agent-context skills on this device for Claude Code and Codex.
 
 Copies every skill folder of this repository to ~/.agents/skills (Codex reads
-it), links each into ~/.claude/skills (Claude Code), and registers the Stop
-hook of update-agent-context in ~/.claude/settings.json and ~/.codex/hooks.json.
+it) and links each into ~/.claude/skills (Claude Code). With --hooks it also
+registers the Stop hook of update-agent-context in ~/.claude/settings.json and
+~/.codex/hooks.json; by default the developer runs the skills by hand.
 Run it again after `git pull`. Needs Python 3 and nothing else.
 """
 import argparse
@@ -71,7 +72,8 @@ def edit_hooks(path, entry):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--no-hooks", action="store_true", help="install the skills only")
+    parser.add_argument("--hooks", action="store_true", help="also register the Stop hook in both tools")
+    parser.add_argument("--no-hooks", action="store_true", help=argparse.SUPPRESS)  # the default since hooks became opt-in
     parser.add_argument("--remove-hooks", action="store_true", help="remove the Stop hook from both tools and stop")
     parser.add_argument("--home", type=Path, default=Path.home(), help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
@@ -85,7 +87,7 @@ def main(argv=None):
         return 0
 
     script = (install_skills(args.home) / HOOK).as_posix()
-    if args.no_hooks:
+    if not args.hooks:
         return 0
     # Claude Code: exec form, so no shell and no PATH lookup is involved.
     # 30 s: the hook runs Git and the checker once; a turn must not wait longer for a reminder.

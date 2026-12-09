@@ -17,8 +17,8 @@ Each skill's README covers its capabilities, guarantees, files, the harness engi
 | When | Skill | What triggers it |
 | --- | --- | --- |
 | Once per repository | `create-agent-context` | You. It scaffolds the structure and fills what the code shows. It only adds and never overwrites |
-| Per task or work item | `update-agent-context` | The agent, from the skill description; the line in `AGENTS.md`; and the Stop hook, which sends the agent back once when a page references a file that changed and the page did not |
-| Occasionally | `audit-agent-context` | You, after a milestone or a large refactor; and the checker, which warns when the last audit record is older than 30 days |
+| Per task or work item | `update-agent-context` | You, or the agent from the skill description and the line in `AGENTS.md`. The optional Stop hook (`install.py --hooks`) sends the agent back once when a page references a file that changed and the page did not |
+| Occasionally | `audit-agent-context` | You, after a milestone or a large refactor, or when the checker warns that the last audit is older than 30 days. It reports and proposes; it changes only what you confirm, and you open the pull request |
 
 Three scripts carry what must not depend on the model:
 
@@ -59,11 +59,11 @@ From the cloned folder:
 python install.py
 ~~~
 
-The installer copies every skill to `~/.agents/skills/`, links each into `~/.claude/skills/` (a junction on Windows, a symlink elsewhere), and registers the Stop hook in `~/.claude/settings.json` and `~/.codex/hooks.json`. It keeps a copy of each hooks file it changes, named `<file>.before-agent-context`. Codex runs a new hook only after you trust it: open Codex and run `/hooks` once.
+The installer copies every skill to `~/.agents/skills/`, links each into `~/.claude/skills/` (a junction on Windows, a symlink elsewhere), and nothing else: you start the skills yourself. With `--hooks` it also registers the Stop hook in `~/.claude/settings.json` and `~/.codex/hooks.json`, keeping a copy of each file it changes, named `<file>.before-agent-context`. Codex runs a new hook only after you trust it with `/hooks`.
 
 | Option | Effect |
 | --- | --- |
-| `--no-hooks` | Install the skills only |
+| `--hooks` | Also register the Stop hook in both tools |
 | `--remove-hooks` | Remove the Stop hook from both tools |
 
 Start a new Claude Code or Codex session afterwards.

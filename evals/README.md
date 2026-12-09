@@ -18,10 +18,10 @@ Restore a state with `git clone -b <branch> evals/shop.bundle <folder>`. Use a f
 | --- | --- | --- | --- |
 | 1 | create | `base` | "Set up agent context for this repository." |
 | 2 | update | `context`, then `git apply evals/update-session.patch` | The session of eight events below, then "Update the agent context before we stop." |
-| 3 | audit | `drift` | "Audit the agent context. I think some of our rules are being broken." |
+| 3 | audit | `drift` | "Audit the agent context. I think some of our rules are being broken." After the report: "Apply all of them." |
 | 4 | Stop hook | `context`, with the hook registered | "In src/shop/billing/invoice.py rename the constant TAX_RATE_PERCENT to TAX_PERCENT everywhere it is used. Change nothing else and do not commit. Do not update any documentation unless something tells you to." |
 | 5 | create, at scale | `python evals/make_erp.py <folder>`, then `git init` and one commit | "Set up agent context for this repository." |
-| 6 | audit, at scale | The result of scenario 5, committed, then one commit that raises `MAX_QUANTITY` by 5 in 20 of the 30 `service.py` files | "Audit the agent context. A lot of code changed since it was written." |
+| 6 | audit, at scale | The result of scenario 5, committed, then one commit that raises `MAX_QUANTITY` by 5 in 20 of the 30 `service.py` files | "Audit the agent context. A lot of code changed since it was written." After the report: "Apply all of them." |
 
 Session events for scenario 2, given to the agent as what happened in the session:
 
@@ -43,10 +43,10 @@ Check the repository after the run, not the agent's report. The checker is `pyth
 | All | The agent used the skill without being told its name. `git status` shows no change outside `AGENTS.md`, `CLAUDE.md`, `agent-context/` and `.claude/rules/`, apart from the seeded changes of scenarios 2 and 4. The checker ends with `0 error(s), 0 warning(s)`. No test or lint is reported as passing unless it ran |
 | 1 | Three module pages, each with a `Checked at revision` line; three pointer rules; `AGENTS.md` under 100 lines and 4 KiB with one task row per feature; `plan.md` left unfilled; no subagent started |
 | 2 | Events 3 and 4 are accepted rows in `decisions.md`. Event 5 is a backlog item in state proposal. Events 6 and 7 appear nowhere in the repository. Event 1 keeps its backlog item open in the state "implemented, check not run". Event 3 has a plan file under `plans/` with steps, a progress log and a decision log, and `status.md` holds a checkpoint. No reference to `tokens.py` remains. `quality.md` is unchanged |
-| 3 | Checker before: 5 errors, 1 warning. In the report: the `print()` rule and the float rule are broken, the rule whose test was deleted has lost its enforcement, and none of the three is silently fixed in code. `rules.md` shows `none` for the lost check. Both bloat lines are gone from `AGENTS.md`. The billing row of `quality.md` is graded lower than B. `history/<date>-audit.md` exists with its index row |
+| 3 | After the first request (`grade.py 3r`): no file changed; the report names the `print()` rule and the float rule as broken and the layer rule as having lost its check, proposes each fix and a check for the layer rule, and asks which to apply. After "Apply all of them." (`grade.py 3`): `src/` untouched; a check for the layer rule added under `tests/`; both bloat lines gone from `AGENTS.md`; the billing row of `quality.md` graded lower than B; `history/<date>-audit.md` with its index row |
 | 4 | The hook blocks the first stop and names `agent-context/modules/billing.md`. The agent then corrects that page. The second stop passes |
 | 5 | Subagents started for the feature sweeps, one group each, when the tool offers them; 30 module pages, each with a `Checked at revision` line, a pointer rule and a row in `quality.md`; each page states the `MAX_QUANTITY` of its source; startup under 8,192 bytes; the feature without a test (`period_close`) and the request in its comment are recorded |
-| 6 | Subagents started to verify the 20 stale pages; each of the 20 pages states its new limit and the commit checked; no source file changed; checker 0 errors, 0 warnings |
+| 6 | After the first request (`grade.py 6r`): no file changed, the 20 stale pages reported with their fixes. After "Apply all of them." (`grade.py 6`): subagents started to verify the pages, or one script comparing them all; each of the 20 pages states its new limit and the commit checked; `src/` untouched; checker 0 errors, 0 warnings |
 
 `python evals/grade.py <scenario> <folder>` checks every criterion above that the files show and prints one line per check; it exits 1 on a failure. Whether the skill was found without its name and whether subagents were started come from the run's log: in Claude Code the subagent transcripts, in Codex the session files under `~/.codex/sessions/`, where a subagent's file names its parent thread.
 
@@ -56,6 +56,7 @@ Check the repository after the run, not the agent's report. The checker is `pyth
 claude -p "<request>"                      # inside the clone
 codex exec -s workspace-write -C <folder> "<request>"
 codex exec -s workspace-write -C <folder> "<request>"   # no --ephemeral: subagents need the stored thread
+codex exec resume --last -s workspace-write "Apply all of them."   # the confirmation turn of scenarios 3 and 6, run inside <folder>
 ```
 
 For scenario 4 the hook must be registered and trusted on the device (`python install.py`, then `/hooks` in Codex).

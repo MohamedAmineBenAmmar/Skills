@@ -24,7 +24,12 @@ with tempfile.TemporaryDirectory() as folder:
     other = {"hooks": [{"type": "command", "command": "node other.js"}]}
     codex.write_text(json.dumps({"hooks": {"SessionStart": [other], "Stop": [other]}}), encoding="utf-8")
 
+    # By default only the skills are installed.
     out = run("--home", home)
+    assert json.loads(settings.read_text(encoding="utf-8")) == {"theme": "dark"}, out
+    assert json.loads(codex.read_text(encoding="utf-8"))["hooks"]["Stop"] == [other], out
+
+    out = run("--home", home, "--hooks")
     for name in ("create-agent-context", "update-agent-context", "audit-agent-context"):
         assert f"installed  {name}: linked" in out, out
         assert (home / ".agents/skills" / name / "SKILL.md").is_file()
@@ -40,7 +45,7 @@ with tempfile.TemporaryDirectory() as folder:
 
     # A second run changes neither hooks file.
     before = settings.read_text(encoding="utf-8"), codex.read_text(encoding="utf-8")
-    out = run("--home", home)
+    out = run("--home", home, "--hooks")
     assert out.count("unchanged") == 2 and before == (settings.read_text(encoding="utf-8"), codex.read_text(encoding="utf-8")), out
 
     run("--home", home, "--remove-hooks")

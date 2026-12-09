@@ -158,7 +158,7 @@ Round 8, in sandboxes, graded by `evals/grade.py`, all passed. On 30 features Op
 - This version was run twelve times: on the small repository (Sonnet three times, Haiku twice, Opus once, Codex twice) and on 30 features (Opus twice, Codex twice). The runs of round 8 used the text that ships. It was not run on a repository that already has context; that case was run once on the previous version.
 - At 30 features the startup file reached 6,387 of the 8,192 bytes the checker allows, at one row per feature. Well above that, group the rows by domain in `AGENTS.md` and list the features in `navigation.md`.
 - Pointer rules are a Claude Code feature. Codex is routed by the task table in `AGENTS.md`.
-- The skill does not install a CI job. The Stop hook is installed per device by `install.py`, not per repository.
+- The skill does not install a CI job. The optional Stop hook is installed per device by `install.py --hooks`, not per repository.
 
 ## Install
 

@@ -1,4 +1,7 @@
-"""Grade a finished evaluation run on disk: python evals/grade.py <scenario 1, 2, 3, 5 or 6> <folder>
+"""Grade a finished evaluation run on disk: python evals/grade.py <scenario 1, 2, 3, 3r, 5, 6 or 6r> <folder>
+
+3r and 6r grade the first phase of an audit, the report before any confirmation:
+nothing in the repository may change. 3 and 6 grade the phase after "Apply all of them."
 
 Checks what the files show, not what the agent reported. Prints one line per
 check and exits 1 when any fails. Report-only criteria (which rules the audit
@@ -12,6 +15,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 CHECKER = HERE.parent / "update-agent-context" / "scripts" / "check_context.py"
 CONTEXT = ("AGENTS.md", "CLAUDE.md", "agent-context/", ".claude/rules/")
+# Checks the audit may add once the user confirms them: tests and lint configuration.
+CHECKS = ("tests/", "pyproject.toml", "ruff.toml", ".ruff.toml", "setup.cfg")
 
 
 def git(root, *args):
@@ -43,6 +48,8 @@ def grade(scenario, root):
         seeded = {name for pair in re.findall(r"^diff --git a/(\S+) b/(\S+)", patch.read_text(encoding="utf-8"), re.M) for name in pair}
         check("source: only the seeded session changes", set(outside) <= seeded and not subprocess.run(
             ["git", "-C", str(root), "apply", "-R", "--check", str(patch)], capture_output=True).returncode)
+    elif scenario in (3, 6):
+        check("source: only context and confirmed checks changed, src/ untouched", all(p.startswith(CHECKS) for p in outside))
     else:
         check("source: no file outside the context changed", not outside)
     pages = text(root, "agent-context/**/*.md")
@@ -102,21 +109,25 @@ def grade(scenario, root):
         check(f"each of the {len(raised)} changed modules states its new limit and revision {head}", raised and not stale)
     if scenario == 3:
         check("both bloat lines removed from AGENTS.md", "version 0.3.0" not in agents and "net, tax at 20 percent and gross" not in agents)
-        check("rules.md marks the lost check none", re.search(r"\bnone\b", read(root / "agent-context/rules.md")))
+        check("a check for the layer rule whose test was deleted is back under tests/", any(p.startswith("tests/") for p in outside))
         billing = re.search(r"modules/billing\.md\)\s*\|\s*([A-F])", read(root / "agent-context/quality.md"))
         check("billing graded lower than B", billing and billing[1] > "B")
         records = sorted((root / "agent-context/history").glob("*-audit*.md"))
         index = read(root / "agent-context/history/README.md")
         check("audit record with its index row", records and all(r.name in index for r in records))
         report = text(root, "agent-context/history/*-audit*.md")
-        check("audit record names the print() and float rules as broken", re.search(r"print", report) and re.search(r"float", report) and re.search(r"broken", report, re.I))
+        check("audit record names the print() and float rules as broken", re.search(r"print", report) and re.search(r"float", report) and re.search(r"broken|violat", report, re.I))
     return checks
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in "12356":
+    if len(sys.argv) != 3 or sys.argv[1] not in ("1", "2", "3", "3r", "5", "6", "6r"):
         raise SystemExit(__doc__.splitlines()[0])
-    results = grade(int(sys.argv[1]), Path(sys.argv[2]).resolve())
+    root = Path(sys.argv[2]).resolve()
+    if sys.argv[1].endswith("r"):
+        results = [("report phase: no file in the repository changed", not changed(root))]
+    else:
+        results = grade(int(sys.argv[1]), root)
     for name, ok in results:
         print(("PASS " if ok else "FAIL ") + name)
     passed = sum(ok for _, ok in results)

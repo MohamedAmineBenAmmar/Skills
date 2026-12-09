@@ -1,13 +1,15 @@
 ---
 name: audit-agent-context
-description: Audits the agent context of a repository against its code, finding drift, broken or unenforced rules, stale claims, duplicated facts and oversized startup files; it fixes what is mechanical and reports the rest. Use when the context checker says an audit is due or reports warnings, after a milestone, a large refactor or a model upgrade, when agents keep opening the wrong files or breaking a project rule, or when the user asks to audit, verify, sync or clean the agent context.
+description: Audits the agent context of a repository against its code, finding drift, broken or unenforced rules, stale claims, duplicated facts and oversized startup files; it reports them with proposed fixes and checks, and applies only what the user confirms. Use when the context checker says an audit is due or reports warnings, after a milestone, a large refactor or a model upgrade, when agents keep opening the wrong files or breaking a project rule, or when the user asks to audit, verify, sync or clean the agent context.
 ---
 
 # Audit agent context
 
 Context decays silently: agents follow an outdated instruction and do not repair it. The audit compares what is written with the code, finds the rules the code breaks, shrinks what every session loads, retires what is finished and grades each module.
 
-This skill writes only `AGENTS.md`, `CLAUDE.md`, the agent-context folder and the pointer rules `.claude/rules/agent-context-*.md`. It never changes source code, tests or configuration: code that breaks a rule is reported and filed, not fixed. If the repository has no agent context, stop and offer `create-agent-context`. To record one change, use `update-agent-context`.
+The audit has two phases. Steps 1 to 7 read and plan: they write nothing, and every action they name is a proposal. Step 8 reports the proposals and waits for the user. Step 9 applies only what the user confirmed. The user reviews the result and opens the pull request; this skill never commits.
+
+It writes only `AGENTS.md`, `CLAUDE.md`, the agent-context folder, the pointer rules `.claude/rules/agent-context-*.md` and, when the user confirms one, a check that enforces a rule: a test, a lint rule or a structural test. It never changes product code: code that breaks a rule is reported, not fixed. If the repository has no agent context, stop and offer `create-agent-context`. To record one change, use `update-agent-context`.
 
 Entry formats are in `references/records.md` of the `update-agent-context` skill directory.
 
@@ -15,9 +17,9 @@ Entry formats are in `references/records.md` of the `update-agent-context` skill
 
 Run `python <update-agent-context skill directory>/scripts/check_context.py <repository root>` and the repository's own context check, when `AGENTS.md` or `tests.md` names one. `<update-agent-context skill directory>` is the folder named `update-agent-context` beside this skill's directory. Try `python --version`, `python3 --version` and `py -3 --version` in turn and use the first that prints a Python 3 version; one that prints anything else, such as an install prompt, has failed. When all three fail, find an installed Python 3 and run it by its full path. Note the startup bytes, errors, warnings, unfilled pages and largest pages. These are the "before" numbers of the report. An unfilled page still holds the line `Nothing recorded yet.`; leave it so unless this run finds evidence for it.
 
-## 2. Fix what is mechanical
+## 2. Plan the mechanical fixes
 
-Fix every checker error; each message ends with its fix. A path that lives in another repository becomes `<repository>:<path>`. When the missing path is a check that a rule names, leave it for step 3. To keep a fact about a file that was deleted, name the file in plain words, without a code span.
+Prepare a fix for every checker error; each message ends with its fix. A path that lives in another repository becomes `<repository>:<path>`. When the missing path is a check that a rule names, leave it for step 3. To keep a fact about a file that was deleted, name the file in plain words, without a code span.
 
 ## 3. Check every rule
 
@@ -63,7 +65,7 @@ Judge each line of `AGENTS.md`, `CLAUDE.md` and each rule file that has no `path
 ## 6. Consolidate and retire
 
 - Keep one owner per fact and turn duplicates into links. Move feature detail that crept into a root page to its module.
-- A constraint under "Critical constraints" in `AGENTS.md` is owned there. Where `rules.md` repeats it, carry what the row adds, such as its reason, into the `AGENTS.md` line and remove the row. That removes a copy, not the constraint, so it needs no confirmation.
+- A constraint under "Critical constraints" in `AGENTS.md` is owned there. Where `rules.md` repeats it, carry what the row adds, such as its reason, into the `AGENTS.md` line and remove the row. That removes a copy, not the constraint.
 - Split a page over the size trigger: a module becomes a folder with a `README.md` entry, and long decision rows become records under `decisions/`.
 - Route an orphan page or move it to `history/`.
 - For a finished milestone, a finished execution plan under `plans/`, a stale checkpoint in `status.md` or a closed backlog item: move lasting facts to their owners, write or move one dated record into `history/` with its row in the index, then clear the working page.
@@ -81,16 +83,21 @@ Grade `quality.md`: one row per module, and one per layer that `architecture.md`
 | C | An open discrepancy between intent and implementation, or a broken rule |
 | D | Not described, or its claims could not be verified |
 
-## 8. Record and report
+## 8. Report and wait
 
-Write `history/<YYYY-MM-DD>-audit.md` and add its row to `history/README.md`. Keep `audit` in the file name: the checker reads it to know when the last audit ran, and warns after 30 days. The record follows the history record outline and holds the revision, the numbers before the audit and the findings. Then run the checker a last time; its numbers are the "after" of the report.
+Run the checker for the numbers as they stand. Report in this order:
 
-Report in this order:
+1. Numbers: startup bytes, errors, warnings, unfilled pages.
+2. Rules: one line per rule that is not "holds, enforced", with its status and evidence.
+3. Claims that are wrong, and discrepancies between code and intent.
+4. Proposed context changes, numbered, each naming its file and what changes.
+5. Proposed checks, numbered: for each unenforced rule that can be tested, the test, lint rule or structural test that would enforce it, and the file it goes in.
+6. Questions for the owner, such as whether the code or the rule is wrong.
 
-1. Numbers before and after: startup bytes, errors, warnings, unfilled pages.
-2. Rules: one line per rule that is not "holds, enforced", with its status, evidence and proposed action.
-3. Claims corrected, and discrepancies recorded.
-4. Fixed mechanically.
-5. Proposed and waiting for an owner.
+Then ask which proposals to apply: all, some by number, or none. Write nothing before the answer. When no one can answer, as in a headless run, stop after the report.
+
+## 9. Apply and record
+
+Apply only the proposals the user confirmed. Run each check you added once and report its result; a check that fails because the code breaks the rule stays, and the rule is reported broken. Write `history/<YYYY-MM-DD>-audit.md` and add its row to `history/README.md`, whatever the answer, unless the user says not to. Keep `audit` in the file name: the checker reads it to know when the last audit ran, and warns after 30 days. The record follows the history record outline and holds the revision, the numbers, the findings, and which proposals were applied or declined. Run the checker a last time and report its numbers as "after".
 
 Ask before deleting a constraint, a decision, a backlog item or anything under `history/`. Leave an accepted decision's reasoning as written and its status for its owner to change. Edit the lines that are wrong and leave the rest of the page alone. Never report a rule as holding without the search or the check result that shows it.

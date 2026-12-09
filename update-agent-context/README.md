@@ -20,7 +20,7 @@ A full sync, a drift check, a rule check or a cleanup is the job of `audit-agent
 | Claude Code | `/update-agent-context [guidance]` | When the session matches the description in `SKILL.md` |
 | Codex | `$update-agent-context [guidance]` | When the session matches the description |
 
-Guidance is free text, such as a decision to record. Three things start the skill without you: its description, the line in the scaffolded `AGENTS.md`, and the Stop hook described below.
+Guidance is free text, such as a decision to record. Besides you, two things start the skill: its description and the line in the scaffolded `AGENTS.md`; a third, the Stop hook below, when you opt in to it.
 
 ## What goes where
 
@@ -57,7 +57,7 @@ The full table is in `SKILL.md`. Formats for each kind of entry are in `referenc
 
 ## The Stop hook
 
-`scripts/context_hook.py` runs when Claude Code or Codex is about to end a turn. `install.py` registers it once per device, in `~/.claude/settings.json` and `~/.codex/hooks.json`.
+`scripts/context_hook.py` runs when Claude Code or Codex is about to end a turn. It is optional: `install.py --hooks` registers it once per device, in `~/.claude/settings.json` and `~/.codex/hooks.json`. Without it, you or the agent start the skill.
 
 | Situation | Hook |
 | --- | --- |

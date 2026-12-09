@@ -1,28 +1,29 @@
 # audit-agent-context
 
-Checks a repository's whole agent context against its code. It finds drift, rules the code breaks, rules nothing enforces, stale claims, duplicated facts and startup files that grew too large. It fixes what is mechanical, grades each module and reports the rest. It works for Claude Code and Codex from one copy.
+Checks a repository's whole agent context against its code. It finds drift, rules the code breaks, rules nothing enforces, stale claims, duplicated facts and startup files that grew too large. It reports what it found with a proposed fix for each, and a proposed check for each rule nothing enforces. It changes nothing until you confirm, then applies only what you approved; you review the result and open the pull request. It never changes product code. It works for Claude Code and Codex from one copy.
 
 This file documents the skill for people. Agents read `SKILL.md`; nothing links to this file, so it costs no context.
 
 ## What it does
 
 1. **Measures.** Runs the context checker and notes the numbers.
-2. **Fixes what is mechanical.** Every checker error, by the fix its message names.
+2. **Plans the mechanical fixes.** Every checker error, by the fix its message names.
 3. **Checks every rule.** Each row of `rules.md`, each critical constraint in `AGENTS.md` and each row of `security.md` gets one status with evidence.
 4. **Verifies claims.** Opens the source and the check behind each "implemented" or "verified" claim on the pages that reference changed files.
 5. **Shrinks the startup files.** Line by line.
 6. **Consolidates and retires.** One owner per fact; finished plans and checkpoints move to `history/`; local memory is reconciled.
 7. **Grades.** One row per module and layer in `quality.md`.
-8. **Records and reports.** A dated audit record under `history/`, and a report with the numbers before and after.
+8. **Reports and waits.** Numbered proposals: context changes, and checks (a test, a lint rule or a structural test) for rules nothing enforces. Nothing is written yet.
+9. **Applies what you confirm.** Then a dated audit record under `history/` and the numbers after.
 
 ## Rule statuses
 
 | Status | Meaning | What the skill does |
 | --- | --- | --- |
 | Holds, enforced | A named check, lint or hook exists and passed | Nothing |
-| Holds, unenforced | No violation found, nothing enforces it | Proposes the check that would |
-| Broken | Code violates it, or its check fails | Reports it, files a backlog item, asks the owner |
-| Enforcement lost | The named check no longer exists or runs | Sets "Enforced by" to `none`, reports it |
+| Holds, unenforced | No violation found, nothing enforces it | Proposes the check that would, and adds it once you confirm |
+| Broken | Code violates it, or its check fails | Reports it, proposes a backlog item, asks the owner whether the code or the rule is wrong |
+| Enforcement lost | The named check no longer exists or runs | Reports it; proposes `none` for "Enforced by" and a replacement check |
 | Conflicting | Another rule or decision says the opposite | Keeps both, asks the owner |
 | Obsolete | The code it governed is gone | Proposes retiring it |
 
@@ -108,6 +109,8 @@ On the text that ships, Codex got the user's request only. It found the skill an
 The procedure descends from the audit pass of `update-agent-context`, which one agent run on 8 December 2026 used on a clone of a real backend: 15 checker errors reduced to 0 with 7 lines changed.
 
 Round 8, in sandboxes, graded by `evals/grade.py`: six audits, all passed. On 30 features with 20 stale pages, Codex started 2 read-only subagents, one per changed domain, and corrected all 20 pages; Sonnet and Haiku compared the 20 pages with one script and did the same. Source untouched in every run.
+
+Round 9, after the audit became confirm-first: five audits (Sonnet 2, Haiku 1, Codex 2) wrote nothing before the user answered and ended their report by asking which proposals to apply. After "Apply all of them." all five passed `evals/grade.py`; on the drift sample each restored the deleted layer rule as an AST test under `tests/`, with `src/` untouched.
 
 ## Limits
 
