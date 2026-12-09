@@ -28,13 +28,21 @@ Three scripts carry what must not depend on the model:
 | `update-agent-context/scripts/check_context.py` | The context checker: 10 errors and 7 warnings, each message ending with its fix |
 | `update-agent-context/scripts/context_hook.py` | The Stop hook for both tools. Silent in a repository without `agent-context/` |
 
-`evals/` holds two sample repositories and five scenarios with pass criteria, to rerun after a change to a skill or with a new model. `ALIGNMENT.md` maps the skills to the published guidance, row by row, with what is only partly met.
+`evals/` holds sample repositories from one file to a 60-feature monorepo and ten scenarios with pass criteria, to rerun after a change to a skill or with a new model. `ALIGNMENT.md` maps the skills to the published guidance, row by row, with the evidence.
 
 Run the checker by hand, or in the repository's check runner:
 
 ~~~powershell
 python "$HOME\.agents\skills\update-agent-context\scripts\check_context.py" .
 ~~~
+
+## Team norm
+
+The scaffolded `AGENTS.md` already tells every agent to change the context only through `update-agent-context`. Where people edit the repository too, add the same rule for them, for example to `CONTRIBUTING.md` or the pull request template:
+
+> Change `AGENTS.md`, `CLAUDE.md` and `agent-context/` only through the `update-agent-context` and `audit-agent-context` skills, not by hand. Run the update skill before you open a pull request that changes behavior, a contract, a file location or a decision.
+
+A hand edit is not lost: the next update or audit treats it as context and checks it against the code.
 
 ## Invoke
 

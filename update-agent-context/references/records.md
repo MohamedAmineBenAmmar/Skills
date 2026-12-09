@@ -40,6 +40,8 @@ Use the short hash. The checker reads the hash and accepts the line with or with
 
 `domain/<product>.md`. Vocabulary, entities and who owns what, in terms a newcomer needs before reading any module. One page per product or outside system.
 
+When `AGENTS.md` groups features by domain or package, the domain page also holds a Modules table with one row per feature, in the form of a task row: `| <Feature> | [<Feature>](../modules/<feature>.md) | <its main directory or file> |`.
+
 ## Decision
 
 A row in `decisions.md`: ID and date, the decision with its rationale in one sentence, status and owner. Status is one of proposed, accepted, rejected, deprecated, superseded.
@@ -78,7 +80,7 @@ A row in `security.md`: the concern, the rule, and the path of the code that enf
 
 ## Quality grade
 
-A row in `quality.md`, written when the context is created and replaced by each audit: a link to the module page or the name of the layer, the grade, its gaps and the short commit hash it was graded at. A is intent, implementation and checks agree; B is a gap in checks; C is an open discrepancy; D is not described or not verifiable.
+A row in `quality.md`, written when the context is created and replaced by each audit: a link to the module page or the name of the layer, the grade, its gaps and the short commit hash it was graded at. A is intent, implementation and checks agree; B is a gap in checks; C is an open discrepancy; D is not described or not verifiable. A module added by an update has the grade `not graded` until the next audit.
 
 ## Execution plan
 

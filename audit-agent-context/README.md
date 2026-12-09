@@ -46,7 +46,7 @@ See "Run in a build pipeline" in the [repository README](../README.md): the chec
 
 | Guarantee | How it is kept |
 | --- | --- |
-| Source code is never changed | The skill writes only `AGENTS.md`, `CLAUDE.md`, the agent-context folder and the pointer rules. Code that breaks a rule is reported and filed, not fixed |
+| Product code is never changed | Before you confirm, the skill writes nothing. After, it writes the context, the checks you confirmed (tests, lint rules) and the doc corrections you confirmed. Code that breaks a rule is reported and filed, not fixed |
 | A decision is not overruled by the code | Where they differ, a discrepancy is recorded and the decision stands until its owner replaces it |
 | Nothing is deleted silently | The skill asks before deleting a constraint, a decision, a backlog item or a history record |
 | Checks with side effects are not run unasked | It runs a check only when it is read-only and local |
@@ -112,11 +112,14 @@ Round 8, in sandboxes, graded by `evals/grade.py`: six audits, all passed. On 30
 
 Round 9, after the audit became confirm-first: five audits (Sonnet 2, Haiku 1, Codex 2) wrote nothing before the user answered and ended their report by asking which proposals to apply. After "Apply all of them." four of the five passed `evals/grade.py`, with `src/` untouched in all five. On the drift sample Haiku and Codex restored the deleted layer rule as an AST test under `tests/`; Sonnet judged the test's deletion deliberate, left the rule marked `none` and asked the owner whether to restore it. Four later two-step runs on later text (Sonnet, Opus and Codex GPT-6.2-Sol twice) all passed, and every drift-sample run among them restored the layer test.
 
+Round 10, after the consistency rules (start from the last audit record, first row that fits, the status worse for the code when two fit, propose restoring a lost check instead of judging its deletion): Sonnet twice and Codex GPT-6.2-Sol once, two-step on the drift sample. All three wrote nothing before the answer and passed 7 of 7 after it, each restoring the layer test. The two Sonnet reports named the same four rule statuses with the same evidence; their lists of context changes differed in grouping.
+
 ## Limits
 
 - Whether a rule holds is judged by the agent from a search or a check result. A rule that no search can express gets the status the evidence supports, which may be "holds, unenforced" with the search named.
 - The audit does not fix code. A broken rule becomes a backlog item.
-- Thirteen agent runs: on the small repository with planted defects (Sonnet four times, Haiku twice, Opus once, Codex three times) and on 30 features with 20 stale pages (Sonnet, Haiku and Codex once each). Only the two latest Haiku runs used the text that ships; the round-8 runs before them lacked its last sentence, the script exception.
+- Twenty-six agent runs: thirteen before the audit became confirm-first, nine two-step runs and one apply phase after (round 9), and three two-step runs with the consistency rules (round 10). The round-10 runs predate one sentence of the text that ships, on regrading `not graded` rows, which the drift sample does not exercise.
+- The same findings are not the same words: two runs of one model reach the same statuses, but may group their proposals differently. Read the numbered list before answering.
 
 ## Install
 

@@ -20,12 +20,14 @@ Use the repository's own layout, names and IDs as they are. The table below name
 
 ## 2. Route each item to its owner
 
+When an item fits two rows, use the first row that fits.
+
 | Evidence | Owner | Write |
 | --- | --- | --- |
 | Refactor with the same behavior, passing rerun, passing idea, anything the code and Git already show | None | Nothing |
 | File moved, renamed or deleted | Every page the checker listed, `navigation.md`, and the pointer rule whose `paths:` named it | Repoint or remove the route |
 | A feature's behavior, contract or UI state changed | Its page under `modules/` | Rewrite the affected part in place: intended, implemented, which check exercises it. Set its `Checked at revision` line to the commit checked out now (`git rev-parse --short HEAD`), also when the change is not committed yet |
-| New business feature, once a user can reach its behavior. Until then it lives in its execution plan | A new `modules/<feature>.md`; one row in the `AGENTS.md` task table and in `navigation.md`; a pointer rule when its code has its own directory | Meaning, behavior, entry points, checks |
+| New business feature, once a user can reach its behavior. Until then it lives in its execution plan | A new `modules/<feature>.md`; one row in the `AGENTS.md` task table, or in its domain page's Modules table when `AGENTS.md` groups features by domain, and one in `navigation.md` where it lists features; a pointer rule when its code has its own directory; a `quality.md` row graded `not graded` | Meaning, behavior, entry points, checks |
 | A module page now needs several documents | `modules/<feature>/` with a short `README.md` entry and one file per topic | Move the page's content; repoint its links |
 | Journey between screens changed | `app-flow.md` | The affected journey |
 | Token, shared component or interaction rule changed | `design.md` | The affected rule |
@@ -54,7 +56,7 @@ Use the repository's own layout, names and IDs as they are. The table below name
 | A fact was copied from a document written for people: the readme, a contributing guide, a file under `docs/` | The page that owns the fact | The whole fact, then the comment `<!-- source: <path> -->` |
 | True only on this machine or for this person | Your own local memory | Nothing in the repository |
 
-`quality.md` belongs to `audit-agent-context`. Do not grade during an update.
+`quality.md` belongs to `audit-agent-context`. Do not grade during an update: a new module's row says `not graded` until the audit grades it.
 
 Formats for each kind of entry are in the [record outlines](references/records.md).
 
@@ -78,7 +80,7 @@ Formats for each kind of entry are in the [record outlines](references/records.m
 
 ## 4. Verify and report
 
-Run the checker again without `--changed`, and the repository's own context check, when `AGENTS.md` or `tests.md` names one. Fix every error; each message ends with its fix. Fix a size or orphan warning this change caused. Report the other warnings, and when the checker says an audit is due, say so.
+For each new module, confirm that its routes exist: the page, its row in the task table or on its domain page, its pointer rule when its code has its own directory, and its `quality.md` row. Run the checker again without `--changed`, and the repository's own context check, when `AGENTS.md` or `tests.md` names one. Fix every error; each message ends with its fix. Fix a size or orphan warning this change caused. Report the other warnings, and when the checker says an audit is due, say so.
 
 Report in this order:
 

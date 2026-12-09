@@ -152,11 +152,13 @@ Observed variations: at 70 features the agent listed one row per domain in `AGEN
 
 Round 8, in sandboxes, graded by `evals/grade.py`, all passed. On 30 features Opus started 3 read-only subagents, one per domain, and Codex 3 (sales, inventory, accounts), then wrote every page themselves. On 3 features Haiku and Codex started none. Codex needs a stored thread for subagents: `codex exec --ephemeral` makes the spawn fail.
 
+Round 10, graded by `evals/grade.py`, all passed. On a 60-feature monorepo in 4 packages (scenario 8) Sonnet, Haiku and Codex GPT-6.2-Sol each wrote 60 module pages with their limits and pointer rules, and an `AGENTS.md` of 3,234 to 4,059 bytes with one row per package; each package's domain page lists its features. Codex started 3 read-only subagents; Sonnet and Haiku read the uniform features with one script. On a one-file tool (scenario 9) and on the same tool with a `CLAUDE.md` the team wrote (scenario 10), Haiku wrote one module page and an `AGENTS.md` near 3 KiB, and kept every line of the team's `CLAUDE.md` under the added `@AGENTS.md`.
+
 ## Limits
 
 - The analysis establishes what the code does. What a feature is meant to do arrives later, through `update-agent-context`, from decisions and statements.
-- This version was run twelve times: on the small repository (Sonnet three times, Haiku twice, Opus once, Codex twice) and on 30 features (Opus twice, Codex twice). The runs of round 8 used the text that ships. It was not run on a repository that already has context; that case was run once on the previous version.
-- At 30 features the startup file reached 6,387 of the 8,192 bytes the checker allows, at one row per feature. Well above that, group the rows by domain in `AGENTS.md` and list the features in `navigation.md`.
+- This version was run seventeen times, on repositories of four sizes: a one-file tool (Haiku twice, once with a `CLAUDE.md` of its own), the small service (Sonnet three times, Haiku twice, Opus once, Codex twice), 30 features (Opus twice, Codex twice) and a 60-feature monorepo (Sonnet, Haiku and Codex once each). The Haiku monorepo run used the text that ships; the others predate its sentence on scripts.
+- At 30 features the startup file reached 6,387 of the 8,192 bytes the checker allows, at one row per feature. Above 40 features, and in a repository of several packages, the skill gives `AGENTS.md` one row per domain or package and lists the features on that domain's page.
 - Pointer rules are a Claude Code feature. Codex is routed by the task table in `AGENTS.md`.
 - The skill does not install a CI job. The optional Stop hook is installed per device by `install.py --hooks`, not per repository.
 

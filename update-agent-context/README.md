@@ -180,6 +180,8 @@ The first row is the only run without the skill, and shows what the skill adds. 
 
 The Stop hook ran live under Codex CLI 0.172.0 the same day, passed as a setting of that one run with the trust check bypassed. The task was to rename a constant in `src/shop/billing/invoice.py` and touch nothing else. The hook blocked the first stop, Codex ran this skill and corrected the constant's name and the revision line in the billing page, and the second stop passed. Under Claude Code 2.1.332 it ran live in headless mode with Sonnet, registered in the project's `.claude/settings.json`, on the same rename. The agent had already corrected the billing page; the hook blocked the first stop and listed the 7 pages that cite `invoice.py`, the agent ran this skill and found nothing else to record, and the second stop passed. Checker 0 errors, 0 warnings.
 
+Round 10, scenario 7, on the 30-feature sample with its context: the session raised two limits and added the dunning feature, and the user named the finance lead's decision. On the earlier text Sonnet and Codex left out the new module's `quality.md` row, so the checker warned, and Sonnet its pointer rule too. With the text that ships, which gives a new module a `not graded` row and lists the four routes to confirm, Sonnet, Haiku and Codex GPT-6.2-Sol each passed 10 of 10: both pages corrected with the revision, the dunning page, row, pointer rule and `quality.md` row, the decision recorded, no other module page changed, checker 0 errors and 0 warnings.
+
 Agent runs of the previous version (before the Stop hook, execution plans, the pages for security and reliability, and the separate audit skill), on 8 December 2026 with Claude Code 2.1.332 (Sonnet agents) and Codex CLI 0.172.0 (GPT-6.2 Astra), one run per case, in throwaway repositories and clones.
 
 | Case | Result |
@@ -198,7 +200,7 @@ Observed variations: one run filed the agent's own unanswered proposal as a back
 - The Stop hook raises a change only when a page references the changed file. A new feature made only of new files is caught by the skill description, not by the hook.
 - The checker compares paths and commits, not meaning. A value that changed in the code is found by the staleness warning and then by the audit.
 - A path written as `<repository>:<path>` is not verified.
-- This version was run eight times on one scenario in one small repository: Sonnet twice, Haiku four times, Opus once and Codex once. Only the last three Haiku runs and the Opus run used the text that ships. The trigger test (`evals/triggers.md`) put the five update requests to Haiku, Sonnet, Opus and Codex: all chose this skill.
+- This version was run thirteen times: eight on the small service (Sonnet twice, Haiku four times, Opus once, Codex once) and five on 30 features (Sonnet twice, Haiku once, Codex twice). The three last runs at 30 features used the text that ships. The trigger test (`evals/triggers.md`) put the five update requests to Haiku, Sonnet, Opus and Codex: all chose this skill.
 - Invoking the skill is not certain. A repository whose `AGENTS.md` was scaffolded before 9 December 2026 carries the weaker line; the audit does not rewrite it, so change that line by hand.
 - Codex loads a hooks file inside a repository only when it trusts that project, and runs a hook only after `/hooks`; it asks again when the hook entry changes.
 - The hook is optional and installed per device by `install.py --hooks`. The skill does not install a CI job; add the checker to the repository's check runner to enforce it there.

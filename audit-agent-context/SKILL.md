@@ -13,6 +13,13 @@ It writes only `AGENTS.md`, `CLAUDE.md`, the agent-context folder, the pointer r
 
 Entry formats are in `references/records.md` of the `update-agent-context` skill directory.
 
+Two audits of the same revision should reach the same findings. To keep them so:
+
+- Start from the last audit record under `history/`. Re-check each finding it left open before looking for new ones, and keep its wording and backlog ID unless the evidence changed.
+- When a finding fits two rows of the finding tables of steps 4 and 5, use the first row that fits.
+- When the evidence supports two rule statuses or two grades, take the one that is worse for the code and name the evidence that would decide.
+- Judge only from what you searched, ran or read in this run, and name it. A guess about intent, such as whether a deletion was deliberate, is a question for the owner, not a finding.
+
 ## 1. Measure
 
 Run `python <update-agent-context skill directory>/scripts/check_context.py <repository root>` and the repository's own context check, when `AGENTS.md` or `tests.md` names one. `<update-agent-context skill directory>` is the folder named `update-agent-context` beside this skill's directory. Try `python --version`, `python3 --version` and `py -3 --version` in turn and use the first that prints a Python 3 version; one that prints anything else, such as an install prompt, has failed. When all three fail, find an installed Python 3 and run it by its full path. Note the startup bytes, errors, warnings, unfilled pages and largest pages. These are the "before" numbers of the report. An unfilled page still holds the line `Nothing recorded yet.`; leave it so unless this run finds evidence for it.
@@ -32,7 +39,7 @@ Judge a rule by its wording, not by its likely purpose. Code that contradicts wh
 | Holds, enforced | The named check, lint or hook exists, and it passed in a run you made or in the CI configuration that runs it | None |
 | Holds, unenforced | "Enforced by" is `none`, or the row is in `security.md`; a search of the code found no violation. Give the search you ran | When the rule can be tested, propose the check, lint or hook that would enforce it. Keep the rule until that exists |
 | Broken | Paths in the code that violate it, or the named check failing | Report it. File a backlog item whose state is debt. Put the question to the user in the report: is the code wrong, or the rule? Change neither the rule nor the code until answered. Correcting a module page so that it describes what the code does now is not such a change |
-| Enforcement lost | The named check, lint or hook no longer exists or no longer runs | Set "Enforced by" to `none`, correct every page that names the lost check, naming a deleted file in plain words, and report it |
+| Enforcement lost | The named check, lint or hook no longer exists or no longer runs | Set "Enforced by" to `none`, correct every page that names the lost check, naming a deleted file in plain words, and propose restoring the check, or one that enforces the same rule, with the file it goes in. The user declines it if the removal was meant |
 | Conflicting | Another rule or an accepted decision says the opposite | Keep both, name both, ask the owner |
 | Obsolete | The code it governed is gone, or current agents follow it unprompted on a real task | Propose retiring it. Ask before deleting |
 
@@ -60,6 +67,7 @@ Judge each line of `AGENTS.md`, `CLAUDE.md` and each rule file that has no `path
 | Applies to one feature or area | Move to that module, to `rules.md` or to a path-scoped rule |
 | Must always hold and can be tested | Propose a check, lint or hook. Keep the line until the check exists |
 | Restated from another file | Replace with a link |
+| The task table has more than 40 module rows | Group them: one row per domain or package, the module rows moved to a Modules table on its domain page |
 | Current agents do it unprompted | Propose deleting it. Delete only when the user confirms |
 
 ## 6. Consolidate and retire
@@ -74,7 +82,7 @@ Judge each line of `AGENTS.md`, `CLAUDE.md` and each rule file that has no `path
 
 ## 7. Grade
 
-Grade `quality.md`: one row per module, and one per layer that `architecture.md` names. A row holds a link to the module page or the layer's name, the grade, its gaps as a short list, and the short hash of the commit it was graded at. Regrade a row when its files changed since that commit or when this audit found something about it; otherwise keep the row as it is.
+Grade `quality.md`: one row per module, and one per layer that `architecture.md` names. A row holds a link to the module page or the layer's name, the grade, its gaps as a short list, and the short hash of the commit it was graded at. Regrade a row when it says `not graded`, when its files changed since that commit or when this audit found something about it; otherwise keep the row as it is.
 
 | Grade | Meaning |
 | --- | --- |
@@ -90,7 +98,7 @@ Run the checker for the numbers as they stand. Report in this order:
 1. Numbers: startup bytes, errors, warnings, unfilled pages.
 2. Rules: one line per rule that is not "holds, enforced", with its status and evidence.
 3. Claims that are wrong, and discrepancies between code and intent.
-4. Proposed context changes, numbered, each naming its file and what changes.
+4. Proposed context changes, numbered, each naming its file and what changes, in the order of the steps that found them and by file path within a step.
 5. Proposed checks, numbered: for each unenforced rule that can be tested, the test, lint rule or structural test that would enforce it, and the file it goes in.
 6. Questions for the owner, such as whether the code or the rule is wrong.
 
