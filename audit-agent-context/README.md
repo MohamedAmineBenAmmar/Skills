@@ -114,13 +114,13 @@ Round 9, after the audit became confirm-first: five audits (Sonnet 2, Haiku 1, C
 
 Round 10, after the consistency rules (start from the last audit record, first row that fits, the status worse for the code when two fit, propose restoring a lost check instead of judging its deletion): Sonnet twice and Codex GPT-6.2-Sol once, two-step on the drift sample. All three wrote nothing before the answer and passed 7 of 7 after it, each restoring the layer test. The two Sonnet reports named the same four rule statuses with the same evidence; their lists of context changes differed in grouping.
 
-Round 11, eighteen two-step audits, each miss closed in the text before the next run: a run that skipped two lines of `AGENTS.md` (step 5 is now line by line), a run that added a CI workflow (the audit adds no CI job, hook or schedule), a record without rule statuses (the record now states them), over-long lines where the linter could not run (the agent now measures them), and a run that could not find the checker behind a junction (the skills name the installed paths, and the audit stops without its checker). On the text that ships, Sonnet twice, Haiku and Codex GPT-6.2-Sol: 7 of 7 each, the layer test restored, Ruff at the 5 findings of the baseline, no CI file. At 30 features with 20 raised limits, Sonnet and Codex corrected all 20 pages.
+Round 11, eighteen two-step audits, each miss closed in the text before the next run: a run that skipped two lines of `AGENTS.md` (step 5 is now line by line), a run that added a CI workflow (the audit adds no CI job, hook or schedule), a record without rule statuses (the record now states them), over-long lines where the linter could not run (the agent now measures them), and a run that could not find the checker behind a junction (the skills name the installed paths, and the audit stops without its checker). On the text that ships, Sonnet twice, Haiku, Opus and Codex GPT-6.2-Sol: 7 of 7 each, the layer test restored, Ruff at the 5 findings of the baseline, no CI file. At 30 features with 20 raised limits, Sonnet and Codex corrected all 20 pages.
 
 ## Limits
 
 - Whether a rule holds is judged by the agent from a search or a check result. A rule that no search can express gets the status the evidence supports, which may be "holds, unenforced" with the search named.
 - The audit does not fix code. A broken rule becomes a backlog item.
-- Forty-four agent runs: thirteen before the audit became confirm-first, ten in round 9, three in round 10 and eighteen in round 11; the last four ran on the text that ships.
+- Forty-five agent runs: thirteen before the audit became confirm-first, ten in round 9, three in round 10 and nineteen in round 11; the last five ran on the text that ships.
 - Runs reach the same statuses, and proposals follow a fixed order, but the wording of a proposal is the model's. Read the numbered list before answering.
 
 ## Install
