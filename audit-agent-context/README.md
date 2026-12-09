@@ -113,7 +113,7 @@ Other models, same day and repository, on the text before the last wording fixes
 
 Under Codex the sandbox could not start `python`, `python3` or `py`. The agent found an installed interpreter by its path, which the skill now says to do.
 
-On the text that ships, Codex got the user's request only. It found the skill and passed: checker 5 errors to 0 and 1 warning to 0, startup 3,397 to 3,221 bytes, both broken rules and the lost check reported, billing graded C, audit record written, source untouched, and the working commands kept.
+On the text that ships, Codex got the user's request only. It found the skill and passed: checker 5 errors to 0 and 1 warning to 0, startup 3,397 to 3,221 bytes, both broken rules and the lost check reported, billing graded C, audit record written, source untouched, and the working commands kept. Opus, the same way, found the skill and passed with the same findings: checker 5 errors to 0, source untouched, working commands kept.
 
 The procedure descends from the audit pass of `update-agent-context`, which one agent run on 8 December 2026 used on a clone of a real backend: 15 checker errors reduced to 0 with 7 lines changed.
 
@@ -121,7 +121,7 @@ The procedure descends from the audit pass of `update-agent-context`, which one 
 
 - Whether a rule holds is judged by the agent from a search or a check result. A rule that no search can express gets the status the evidence supports, which may be "holds, unenforced" with the search named.
 - The audit does not fix code. A broken rule becomes a backlog item.
-- The six agent runs used one small repository with planted defects: Sonnet three times, Haiku once and Codex twice. Only the last Codex run used the text that ships. The skill was not run on a large repository. One run misjudged a rule before the wording was tightened, so read the rule table of a report before acting on it.
+- The seven agent runs used one small repository with planted defects: Sonnet three times, Haiku once, Opus once and Codex twice. Only the last Codex run and the Opus run used the text that ships. The skill was not run on a large repository. One run misjudged a rule before the wording was tightened, so read the rule table of a report before acting on it.
 
 ## Install
 
