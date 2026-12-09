@@ -164,7 +164,7 @@ These are decisions the owner took or properties of the models and tools, each w
 
 | Limit | What answers it |
 | --- | --- |
-| A model's judgment is not fully repeatable | The tie-break rules fix which row, status and grade win; the audit carries open findings forward and asks about intent instead of guessing; proposals have a fixed order. Four audits on the shipped text reached the same statuses and passed 7 of 7. The developer confirms each proposal before anything is written. The wording of a proposal stays the model's: on 9 December 2026 the owner accepted that over a fixed sentence per finding |
+| A model's judgment is not fully repeatable | The tie-break rules fix which row, status and grade win; the audit carries open findings forward and asks about intent instead of guessing; proposals have a fixed order. Five audits on the shipped text (Sonnet twice, Haiku, Opus, Codex) reached the same statuses and passed 7 of 7. The developer confirms each proposal before anything is written. The wording of a proposal stays the model's: on 9 December 2026 the owner accepted that over a fixed sentence per finding |
 | A model may edit the context without the skill | The scaffolded `AGENTS.md` sends every change through `update-agent-context`, and the root README gives the team rule the owner adopts. The next update or audit checks any hand edit against the code |
 | The Stop hook is opt-in | The owner's decision: the developer starts the skills. `python install.py --hooks` adds the hook; Codex then needs `/hooks` |
 | A check or lint runs only where its tool is installed | A run without it says so and claims no result; the audit measures its own lines against the linter's limit |

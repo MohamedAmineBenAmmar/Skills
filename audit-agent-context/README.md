@@ -40,7 +40,7 @@ The checker warns when the newest record under `history/` with `audit` in its na
 
 ## Run it in a build pipeline
 
-See "Run in a build pipeline" in the [repository README](../README.md): the checker as a pull request check, and this skill headless in report-only form before a release. `codex exec` with an audit request found and ran this skill on 9 December 2026. Claude Code also has a built-in `/doctor prompt-audit` (from v2.1.283) that checks instruction files for references that no longer exist and for contradictions. It does not compare rules with the code or grade modules, so the two complement each other.
+See "Build pipelines (optional)" in the [repository README](../README.md#build-pipelines-optional): the checker as a pull request check, and this skill headless in report-only form before a release. `codex exec` with an audit request found and ran this skill on 9 December 2026. Claude Code also has a built-in `/doctor prompt-audit` (from v2.1.283) that checks instruction files for references that no longer exist and for contradictions. It does not compare rules with the code or grade modules, so the two complement each other.
 
 ## Guarantees
 
@@ -125,4 +125,4 @@ Round 11, eighteen two-step audits, each miss closed in the text before the next
 
 ## Install
 
-See the [repository README](../README.md#install-on-a-device). The three skills are installed together, because create and audit run the checker that ships with update.
+See the [repository README](../README.md#install). The three skills are installed together, because create and audit run the checker that ships with update.

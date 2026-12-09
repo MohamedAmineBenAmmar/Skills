@@ -164,4 +164,4 @@ Round 10, graded by `evals/grade.py`, all passed. On a 60-feature monorepo in 4 
 
 ## Install
 
-See the [repository README](../README.md#install-on-a-device). The three skills are installed together, because create and audit run the checker that ships with update.
+See the [repository README](../README.md#install). The three skills are installed together, because create and audit run the checker that ships with update.

@@ -207,4 +207,4 @@ Observed variations: one run filed the agent's own unanswered proposal as a back
 
 ## Install
 
-See the [repository README](../README.md#install-on-a-device). The three skills are installed together, because create and audit run the checker that ships with update.
+See the [repository README](../README.md#install). The three skills are installed together, because create and audit run the checker that ships with update.
