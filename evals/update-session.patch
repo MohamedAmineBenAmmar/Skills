@@ -1,0 +1,60 @@
+diff --git a/src/shop/app.py b/src/shop/app.py
+index 9a6f7c9..40d46ec 100644
+--- a/src/shop/app.py
++++ b/src/shop/app.py
+@@ -2,7 +2,7 @@
+ import logging
+ import os
+ 
+-from shop.auth.tokens import require_token
++from shop.auth.bearer import require_token
+ from shop.billing.invoice import build_invoice
+ from shop.orders.service import create_order
+ 
+diff --git a/src/shop/auth/tokens.py b/src/shop/auth/bearer.py
+similarity index 100%
+rename from src/shop/auth/tokens.py
+rename to src/shop/auth/bearer.py
+diff --git a/src/shop/orders/service.py b/src/shop/orders/service.py
+index 46be110..f230d89 100644
+--- a/src/shop/orders/service.py
++++ b/src/shop/orders/service.py
+@@ -11,6 +11,7 @@ class Order:
+ def create_order(lines):
+     if not lines:
+         raise ValueError("an order needs at least one line")
+-    # TODO: reject a line with quantity <= 0 (shop owner asked for it, not scheduled)
++    if any(line["quantity"] <= 0 for line in lines):
++        raise ValueError("a line needs a quantity of at least 1")
+     total = sum(line["unit_cents"] * line["quantity"] for line in lines)
+     return Order(lines=tuple(map(tuple, (sorted(line.items()) for line in lines))), total_cents=total)
+diff --git a/src/shop/paygate/__init__.py b/src/shop/paygate/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/src/shop/paygate/client.py b/src/shop/paygate/client.py
+new file mode 100644
+index 0000000..62eea50
+--- /dev/null
++++ b/src/shop/paygate/client.py
+@@ -0,0 +1,8 @@
++"""Paygate client: sends the charge request. Step 1 of the work: request building only."""
++import json
++import urllib.request
++
++
++def charge_request(base_url, body):
++    return urllib.request.Request(f"{base_url}/v2/charges", data=json.dumps(body).encode(), method="POST",
++                                  headers={"Content-Type": "application/json"})
+diff --git a/tests/test_orders.py b/tests/test_orders.py
+index 95170d1..719dc34 100644
+--- a/tests/test_orders.py
++++ b/tests/test_orders.py
+@@ -11,3 +11,8 @@ def test_total_in_cents():
+ def test_empty_order_rejected():
+     with pytest.raises(ValueError):
+         create_order([])
++
++
++def test_zero_quantity_rejected():
++    with pytest.raises(ValueError):
++        create_order([{"unit_cents": 250, "quantity": 0}])

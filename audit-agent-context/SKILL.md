@@ -13,7 +13,7 @@ Entry formats are in `references/records.md` of the `update-agent-context` skill
 
 ## 1. Measure
 
-Run `python <update-agent-context skill directory>/scripts/check_context.py <repository root>` and the repository's own context check, when `AGENTS.md` or `tests.md` names one. `<update-agent-context skill directory>` is the folder named `update-agent-context` beside this skill's directory. Try `python --version`, `python3 --version` and `py -3 --version` in turn and use the first that prints a Python 3 version; one that prints anything else, such as an install prompt, has failed. Note the startup bytes, errors, warnings, unfilled pages and largest pages. These are the "before" numbers of the report. An unfilled page still holds the line `Nothing recorded yet.`; leave it so unless this run finds evidence for it.
+Run `python <update-agent-context skill directory>/scripts/check_context.py <repository root>` and the repository's own context check, when `AGENTS.md` or `tests.md` names one. `<update-agent-context skill directory>` is the folder named `update-agent-context` beside this skill's directory. Try `python --version`, `python3 --version` and `py -3 --version` in turn and use the first that prints a Python 3 version; one that prints anything else, such as an install prompt, has failed. When all three fail, find an installed Python 3 and run it by its full path. Note the startup bytes, errors, warnings, unfilled pages and largest pages. These are the "before" numbers of the report. An unfilled page still holds the line `Nothing recorded yet.`; leave it so unless this run finds evidence for it.
 
 ## 2. Fix what is mechanical
 
@@ -28,7 +28,7 @@ Judge a rule by its wording, not by its likely purpose. Code that contradicts wh
 | Status | Evidence required | Action |
 | --- | --- | --- |
 | Holds, enforced | The named check, lint or hook exists, and it passed in a run you made or in the CI configuration that runs it | None |
-| Holds, unenforced | "Enforced by" is `none`; a search of the code found no violation. Give the search you ran | When the rule can be tested, propose the check, lint or hook that would enforce it. Keep the rule until that exists |
+| Holds, unenforced | "Enforced by" is `none`, or the row is in `security.md`; a search of the code found no violation. Give the search you ran | When the rule can be tested, propose the check, lint or hook that would enforce it. Keep the rule until that exists |
 | Broken | Paths in the code that violate it, or the named check failing | Report it. File a backlog item whose state is debt. Put the question to the user in the report: is the code wrong, or the rule? Change neither the rule nor the code until answered. Correcting a module page so that it describes what the code does now is not such a change |
 | Enforcement lost | The named check, lint or hook no longer exists or no longer runs | Set "Enforced by" to `none`, correct every page that names the lost check, naming a deleted file in plain words, and report it |
 | Conflicting | Another rule or an accepted decision says the opposite | Keep both, name both, ask the owner |
@@ -38,7 +38,7 @@ Run a check only when it is read-only and local. Ask before running anything tha
 
 ## 4. Verify claims against the code
 
-Take the pages the checker reported as referencing files committed without them, then the pages that reference files changed since the last audit: pipe `git diff --name-only <revision> HEAD` into the checker's `--changed -`, where the revision is the one the last audit record names, or on a first audit the one the oldest history record names. The pages are printed under "Context pages that reference changed files:"; nothing under that line means no page references them. Ignore the context files themselves in that list. For each "implemented" or "verified" claim, open the source and the check.
+Take the pages the checker reported as referencing files committed without them, then the pages that reference files changed since the last audit: pipe `git diff --name-only <revision> HEAD` into the checker's `--changed -`, where the revision is the one the last audit record names, or on a first audit the one the oldest history record names. The pages are printed under "Context pages that reference changed files:"; nothing under that line means no page references them. Ignore `AGENTS.md`, `CLAUDE.md` and the files under `agent-context/` in that list. For each "implemented" or "verified" claim, open the source and the check.
 
 | Finding | Action |
 | --- | --- |
@@ -50,7 +50,7 @@ Take the pages the checker reported as referencing files committed without them,
 
 ## 5. Shrink the startup files
 
-Judge each line of `AGENTS.md`, `CLAUDE.md` and each rule file that has no `paths:`. A line under "Critical constraints" stays when it applies to nearly every task and no check enforces it.
+Judge each line of `AGENTS.md`, `CLAUDE.md` and each rule file that has no `paths:`. A line under "Critical constraints" stays when it applies to nearly every task and no check enforces it. The commands under "Working commands" stay as well, also when a manifest holds them: the agent needs them in every task. In that section, remove only a line that is not a command.
 
 | Finding | Action |
 | --- | --- |

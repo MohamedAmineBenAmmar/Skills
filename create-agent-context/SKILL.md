@@ -15,7 +15,7 @@ Work at the Git root of the repository the user named, or else of the folder the
 
 ## 2. Scaffold
 
-Run `python <this skill's directory>/scripts/scaffold.py <repository root>`. Add `--ui` when the project has a user interface. The script needs Python 3 and nothing else. Try `python --version`, `python3 --version` and `py -3 --version` in turn and use the first that prints a Python 3 version; one that prints anything else, such as an install prompt, has failed. Without Python 3, stop and tell the user, because the script is what guarantees that nothing existing is overwritten. The script creates what is missing and prints every file as `created` or `kept`. Fill only files it created in this run, or files that still hold the line `Nothing recorded yet.` Delete that line from a page when you give it content. A page the analysis has nothing for keeps the line: that is a normal result, and the checker counts such pages without failing. Leave the `.gitkeep` files where they are.
+Run `python <this skill's directory>/scripts/scaffold.py <repository root>`. Add `--ui` when the project has a user interface. The script needs Python 3 and nothing else. Try `python --version`, `python3 --version` and `py -3 --version` in turn and use the first that prints a Python 3 version; one that prints anything else, such as an install prompt, has failed. When all three fail, find an installed Python 3 and run it by its full path. Without Python 3, stop and tell the user, because the script is what guarantees that nothing existing is overwritten. The script creates what is missing and prints every file as `created` or `kept`. Fill only files it created in this run, or files that still hold the line `Nothing recorded yet.` Delete that line from a page when you give it content. A page the analysis has nothing for keeps the line: that is a normal result, and the checker counts such pages without failing. Leave the `.gitkeep` files where they are.
 
 | Path | Owns |
 | --- | --- |
@@ -63,7 +63,7 @@ Sort every finding into one of three kinds and keep them apart on the page: **im
 
 | Page | Write | From |
 | --- | --- | --- |
-| Technical requirements, architecture, navigation, tests | What the code shows, each row with its path | Manifests, source, test suites |
+| Technical requirements, architecture, navigation, tests | What the code shows and one file alone does not: layers, the direction of dependencies, who owns which state, where a change starts. Each row with its path. No listing of files | Manifests, source, test suites |
 | One `modules/<feature>.md` per feature | The module page outline: scope, the revision line, then intended, implemented, verified and open discrepancies | The feature sweep |
 | `domain/<product>.md` | Vocabulary, entities, ownership. Link the page from `navigation.md` | Source names, existing documents |
 | Product requirements | Capabilities as observed, marked implemented. Mark a capability intended only when a document or the user says so | Routes, features, existing documents |
@@ -96,7 +96,7 @@ Context pages stand on their own. When a fact comes from a document written for 
 
 In an `AGENTS.md` the scaffold created: fill the opening sentences, add the code entry for each row that has one, add one row per module, list the commands an agent cannot guess including how to run one focused check, and list the constraints that apply to nearly every task and that no check enforces. Leave out anything the agent could find by reading the code. Keep the file under 8 KiB.
 
-A module row reads `| <Feature> | [<Feature>](agent-context/modules/<feature>.md) | <its main directory or file> |`. A constraint listed under "Critical constraints" is owned there: do not repeat it in `rules.md`, which holds the constraints of one area or one kind of task.
+A module row reads `| <Feature> | [<Feature>](agent-context/modules/<feature>.md) | <its main directory or file> |`: the feature's name stands in the task column. A constraint listed under "Critical constraints" is owned there: do not repeat it in `rules.md`, which holds the constraints of one area or one kind of task.
 
 In an `AGENTS.md` that already existed: change no existing line. If it has no route into `agent-context/`, append the task table as a new section. In a `CLAUDE.md` that already existed without the import, add `@AGENTS.md` as its first line and keep the rest.
 

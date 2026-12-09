@@ -158,6 +158,26 @@ The Stop hook, run as a process on the result of run 1, sent the agent back once
 
 Observed variation: the two runs numbered the new decisions differently (`D-002` and `D-003`, then `D-001` and `D-002`), because the existing row carried the ID of an outside document. The skill now says that such an ID is not the page's series. Run 1 listed 15 unclear points and run 2 listed 6; each led to a wording fix or is a judgment the skill leaves open.
 
+Other models, same day and repository, on the text before the last wording fixes. The agent was not given the path of the skill; the prompt said that skills were available (Haiku) or asked which skill was used (Codex).
+
+| Model and tool | Skill found | Result |
+| --- | --- | --- |
+| Haiku in Claude Code | Yes | 6 of 8 events: it noted the agent's own unanswered proposal in `status.md` and wrote "renamed from" on a page, both now forbidden in the skill. Source and `quality.md` untouched; 14 context files, 52 lines added, 24 removed; checker 0 errors, 0 warnings |
+| Codex CLI 0.172.0, medium reasoning | Yes | 8 of 8 events routed as in run 2; source and `quality.md` untouched; 13 context files, 33 lines added, 27 removed; checker 0 errors, 0 warnings |
+
+Under Codex the sandbox could not start `python`, `python3` or `py`. The agent found an installed interpreter by its path, which the skill now says to do.
+
+On the text that ships, Haiku got the user's request only, three times:
+
+| Line in the repository's `AGENTS.md` | Skill invoked | Result |
+| --- | --- | --- |
+| "Run the `update-agent-context` skill after a change ...", as scaffolded until then | No, it edited the pages directly | 4 of 8 events; it recorded the unanswered proposal as a backlog item, the machine-specific fact in `AGENTS.md` and the "maybe later" as a decision, and it changed `quality.md`; checker 1 error |
+| "Record changes here only through the `update-agent-context` skill ...; do not edit these pages directly", as scaffolded now | Yes, in 2 of 2 runs | 8 of 8 events in both; `quality.md` untouched; checker 0 errors, 0 warnings |
+
+The first row is the only run without the skill, and shows what the skill adds. It also shows that a weaker model may skip the skill; the scaffolded line was changed because of it.
+
+The Stop hook ran live under Codex CLI 0.172.0 the same day, passed as a setting of that one run with the trust check bypassed. The task was to rename a constant in `src/shop/billing/invoice.py` and touch nothing else. The hook blocked the first stop, Codex ran this skill and corrected the constant's name and the revision line in the billing page, and the second stop passed. Under Claude Code the hook was run as a process only: the headless CLI on the test device was not signed in.
+
 Agent runs of the previous version (before the Stop hook, execution plans, the pages for security and reliability, and the separate audit skill), on 8 December 2026 with Claude Code 2.1.332 (Sonnet agents) and Codex CLI 0.172.0 (GPT-6.2 Astra), one run per case, in throwaway repositories and clones.
 
 | Case | Result |
@@ -176,7 +196,9 @@ Observed variations: one run filed the agent's own unanswered proposal as a back
 - The Stop hook raises a change only when a page references the changed file. A new feature made only of new files is caught by the skill description, not by the hook.
 - The checker compares paths and commits, not meaning. A value that changed in the code is found by the staleness warning and then by the audit.
 - A path written as `<repository>:<path>` is not verified.
-- This version was run twice by a Claude Code subagent on one scenario in one small repository. It was not run under Codex.
+- This version was run seven times on one scenario in one small repository: Sonnet twice, Haiku four times and Codex once. Only the last three Haiku runs used the text that ships. The Stop hook ran live under Codex and not under Claude Code.
+- Invoking the skill is not certain. A repository whose `AGENTS.md` was scaffolded before 9 December 2026 carries the weaker line; the audit does not rewrite it, so change that line by hand.
+- Codex loads a hooks file inside a repository only when it trusts that project, and runs a hook only after `/hooks`; it asks again when the hook entry changes.
 - The hook is installed per device by `install.py`. The skill does not install a CI job; add the checker to the repository's check runner to enforce it there.
 
 ## Install

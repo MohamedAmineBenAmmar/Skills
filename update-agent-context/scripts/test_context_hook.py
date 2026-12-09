@@ -27,6 +27,12 @@ def stop(root, **extra):
 
 with tempfile.TemporaryDirectory() as folder:
     root = Path(folder)
+    # Not a Git repository: silent, also with an agent context.
+    write(root, "agent-context/page.md", "Entry `src/app.py`.\n")
+    assert stop(root) is None
+    (root / "agent-context/page.md").unlink()
+    (root / "agent-context").rmdir()
+
     git(root, "init", "-q")
     write(root, "src/app.py", "one = 1\n")
     write(root, "src/other.py", "")

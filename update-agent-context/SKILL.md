@@ -14,7 +14,7 @@ Use the repository's own layout, names and IDs as they are. The table below name
 ## 1. Collect evidence
 
 - **The user's instruction.** Guidance passed with the invocation is the strongest evidence of intent. Record what it says and nothing it only implies.
-- **Code.** List the changed files: committed since the branch left its base branch, staged, unstaged and untracked. For a renamed or deleted file, list its old path too. Run `python <this skill's directory>/scripts/check_context.py <repository root> --changed <files>`, with the paths separated by spaces (`--changed -` reads one path per line from stdin). It prints the pages that reference those files, changed files no page references, and referenced paths that no longer exist. Read those pages first. The checker needs Python 3 and nothing else. Try `python --version`, `python3 --version` and `py -3 --version` in turn and use the first that prints a Python 3 version; one that prints anything else, such as an install prompt, has failed. Without Python 3, search the context for each changed path yourself and say in the report that the checker did not run.
+- **Code.** List the changed files: committed since the branch left its base branch, staged, unstaged and untracked. For a renamed or deleted file, list its old path too. Run `python <this skill's directory>/scripts/check_context.py <repository root> --changed <files>`, with the paths separated by spaces (`--changed -` reads one path per line from stdin). It prints the pages that reference those files, changed files no page references, and referenced paths that no longer exist. Read those pages first. The checker needs Python 3 and nothing else. Try `python --version`, `python3 --version` and `py -3 --version` in turn and use the first that prints a Python 3 version; one that prints anything else, such as an install prompt, has failed. When all three fail, find an installed Python 3 and run it by its full path. Without Python 3, search the context for each changed path yourself and say in the report that the checker did not run.
 - **Conversation.** List what the user said in this session that accepts, rejects or reverses a choice, corrects you, states a constraint or a non-obvious fact, or changes the state of work. Your own proposals and summaries are not evidence that anything was accepted.
 - **Unknowns.** A missing revision, date, approver or check result stays unknown. Leave it open.
 
@@ -24,7 +24,7 @@ Use the repository's own layout, names and IDs as they are. The table below name
 | --- | --- | --- |
 | Refactor with the same behavior, passing rerun, passing idea, anything the code and Git already show | None | Nothing |
 | File moved, renamed or deleted | Every page the checker listed, `navigation.md`, and the pointer rule whose `paths:` named it | Repoint or remove the route |
-| A feature's behavior, contract or UI state changed | Its page under `modules/` | Rewrite the affected part in place: intended, implemented, which check exercises it. Set its `Checked at revision` line to the commit checked out now, also when the change is not committed yet |
+| A feature's behavior, contract or UI state changed | Its page under `modules/` | Rewrite the affected part in place: intended, implemented, which check exercises it. Set its `Checked at revision` line to the commit checked out now (`git rev-parse --short HEAD`), also when the change is not committed yet |
 | New business feature, once a user can reach its behavior. Until then it lives in its execution plan | A new `modules/<feature>.md`; one row in the `AGENTS.md` task table and in `navigation.md`; a pointer rule when its code has its own directory | Meaning, behavior, entry points, checks |
 | A module page now needs several documents | `modules/<feature>/` with a short `README.md` entry and one file per topic | Move the page's content; repoint its links |
 | Journey between screens changed | `app-flow.md` | The affected journey |
@@ -42,7 +42,7 @@ Use the repository's own layout, names and IDs as they are. The table below name
 | The user accepted a consequential or reversing choice | One row in `decisions.md`; a record under `decisions/` when the forces and alternatives matter | ID, date, decision, rationale, status |
 | An accepted decision is replaced | The successor, and the predecessor's status | Mark the old one superseded and name its successor. Leave its reasoning as written |
 | The user's own suggestion or "maybe later" | `backlog.md` | An item whose state is proposal. Never an accepted decision |
-| Your own proposal that the user did not answer; an ambiguous approval | None | Nothing |
+| Your own proposal that the user did not answer; an ambiguous approval | None | Nothing on any page, the status checkpoint included. Do not write that it was left out |
 | Code and an accepted decision disagree | The module's open discrepancy, and a backlog item | Both claims, kept separate. Ask the decision owner |
 | Constraint learned, or the user corrected the same mistake twice | `rules.md`; a check when it can be tested; "Critical constraints" in `AGENTS.md` instead, never both, when it applies to nearly every task | Scope, rule, reason, and what enforces it or `none` |
 | Debt taken on knowingly, or found and left | `backlog.md` | An item labeled as debt, with what it costs and the acceptance check |
@@ -68,7 +68,7 @@ Formats for each kind of entry are in the [record outlines](references/records.m
 - Keep each file's line endings and its existing format, including the form of its `Checked at revision` line.
 - History records, evidence and the reasoning of an accepted decision are written once. Later edits touch only status, links and a labeled correction.
 - Ask before deleting a decision, a rule, a backlog item or anything under `history/`.
-- Pages describe the present, with no changelog and no "updated on" stamp. Git keeps the history. The one revision a page carries is its `Checked at revision` line: set it only on a page whose claims you compared with the code in this run. The commit that later carries the code and the page together counts as covered, so the line needs no second edit after committing.
+- Pages describe the present, with no changelog, no "updated on" stamp and no "renamed from" note. Git keeps the history. The one revision a page carries is its `Checked at revision` line: set it only on a page whose claims you compared with the code in this run. The commit that later carries the code and the page together counts as covered, so the line needs no second edit after committing.
 - Root pages stay concise. Detail about one feature goes in its module, and the root page links to it.
 - Link to the owner. A second copy of a fact is the one that goes stale.
 - A behavior claim names its source path and its check. A path in another repository is written `<repository>:<path>`.

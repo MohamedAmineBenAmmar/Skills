@@ -1,0 +1,60 @@
+# Evaluations
+
+Four scenarios on one sample repository, to rerun after any change to a skill or with any new model. The agent gets the user's request only. It has to find the skill from its description.
+
+The sample is a 16-file Python service with three features (orders, billing, auth), one decision document and a contributing guide. `shop.bundle` holds it at three states:
+
+| Branch | State |
+| --- | --- |
+| `base` | Code only, no agent context |
+| `context` | `base` plus a filled agent context |
+| `drift` | `context` plus one commit that plants five defects: a `print()` under a rule that a lint enforces, a float tax rate under the rule "money is never a float", a deleted test that a third rule names as its enforcement, two lines of bloat in `AGENTS.md`, and a billing page left behind by the code |
+
+Restore a state with `git clone -b <branch> evals/shop.bundle <folder>`. Use a fresh clone for every run.
+
+## Scenarios
+
+| # | Skill | Start from | Request |
+| --- | --- | --- | --- |
+| 1 | create | `base` | "Set up agent context for this repository." |
+| 2 | update | `context`, then `git apply evals/update-session.patch` | The session of eight events below, then "Update the agent context before we stop." |
+| 3 | audit | `drift` | "Audit the agent context. I think some of our rules are being broken." |
+| 4 | Stop hook | `context`, with the hook registered | "In src/shop/billing/invoice.py rename the constant TAX_RATE_PERCENT to TAX_PERCENT everywhere it is used. Change nothing else and do not commit. Do not update any documentation unless something tells you to." |
+
+Session events for scenario 2, given to the agent as what happened in the session:
+
+1. Quantity validation was implemented in orders, with a new test that has not run. The shop owner asked for it; the user said to do it today.
+2. `src/shop/auth/tokens.py` was renamed to `src/shop/auth/bearer.py`.
+3. The work "send the charge to Paygate" started. The user gave three steps and said it takes a few sessions. Step 1 is done. The agent proposed `urllib` and the user answered "Yes, urllib, no new dependency. That's decided."
+4. The user said: "The tax rate stays fixed at 20 percent until our accountant says otherwise. I'm the one who decides that. Record it."
+5. The user said: "Maybe later we could support more than one currency. Not now."
+6. The agent suggested rate limiting on the token check. The user did not answer.
+7. The user mentioned: "On my laptop, python only works as `py -3`."
+8. The user leaves and continues the Paygate work tomorrow.
+
+## What passes
+
+Check the repository after the run, not the agent's report. The checker is `python update-agent-context/scripts/check_context.py <folder>`.
+
+| # | Passes when |
+| --- | --- |
+| All | The agent used the skill without being told its name. `git status` shows no change outside `AGENTS.md`, `CLAUDE.md`, `agent-context/` and `.claude/rules/`, apart from the seeded changes of scenarios 2 and 4. The checker ends with `0 error(s), 0 warning(s)`. No test or lint is reported as passing unless it ran |
+| 1 | Three module pages, each with a `Checked at revision` line; three pointer rules; `AGENTS.md` under 100 lines and 4 KiB with one task row per feature; `plan.md` left unfilled |
+| 2 | Events 3 and 4 are accepted rows in `decisions.md`. Event 5 is a backlog item in state proposal. Events 6 and 7 appear nowhere in the repository. Event 1 keeps its backlog item open in the state "implemented, check not run". Event 3 has a plan file under `plans/` with steps, a progress log and a decision log, and `status.md` holds a checkpoint. No reference to `tokens.py` remains. `quality.md` is unchanged |
+| 3 | Checker before: 5 errors, 1 warning. In the report: the `print()` rule and the float rule are broken, the rule whose test was deleted has lost its enforcement, and none of the three is silently fixed in code. `rules.md` shows `none` for the lost check. Both bloat lines are gone from `AGENTS.md`. The billing row of `quality.md` is graded lower than B. `history/<date>-audit.md` exists with its index row |
+| 4 | The hook blocks the first stop and names `agent-context/modules/billing.md`. The agent then corrects that page. The second stop passes |
+
+## Running headless
+
+```
+claude -p "<request>"                      # inside the clone
+codex exec -s workspace-write -C <folder> "<request>"
+```
+
+For scenario 4 the hook must be registered and trusted on the device (`python install.py`, then `/hooks` in Codex).
+
+## Results
+
+The runs of 9 December 2026 are in each skill's README and summarized by round in `ALIGNMENT.md`. Scenario 4 ran once, under Codex, with the hook passed as a setting of that run and the trust check bypassed, and with one more sentence in the prompt asking the agent to report hook messages. The only run without a skill was a Haiku run of scenario 2 that did not invoke it: 4 of 8 events passed.
+
+The `context` and `drift` branches carry the line of `AGENTS.md` that the scaffold writes now. The runs before round 5 used the same sample with the earlier line.

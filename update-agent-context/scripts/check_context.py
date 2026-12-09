@@ -168,7 +168,7 @@ def commits_since(root, revision, cache):
         try:
             result = subprocess.run(
                 ["git", "-C", str(root), "log", "--format=%x00", "--name-only", f"{revision}..HEAD"],
-                capture_output=True, text=True, encoding="utf-8", timeout=20,
+                capture_output=True, text=True, encoding="utf-8", timeout=20,  # under the 30 s the Stop hook is given
             )
             cache[revision] = (
                 [set(filter(None, chunk.splitlines())) for chunk in result.stdout.split("\x00")]
@@ -190,6 +190,8 @@ def main(argv=None):
     parser.add_argument("repository", nargs="?", type=Path, default=Path.cwd())
     parser.add_argument("--context-dir", default="agent-context")
     parser.add_argument("--changed", nargs="*", metavar="FILE", help="changed repository paths; '-' reads them from stdin")
+    # 8192 bytes: a quarter of the 32 KiB at which Codex stops loading, about 2,000 tokens in every session.
+    # 30 days: a default between "every task" (the update skill) and "never"; a repository sets its own.
     parser.add_argument("--budget-startup", type=int, default=8192, help="bytes loaded into every session (default 8192)")
     parser.add_argument("--budget-page", type=int, default=20000, help="bytes per context page (default 20000, about 5,000 tokens)")
     parser.add_argument("--audit-days", type=int, default=30, help="warn when the last audit record is older (default 30, 0 disables)")

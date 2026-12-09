@@ -8,12 +8,17 @@ from pathlib import Path
 import check_context
 
 ADR = "---\nstatus: {status}\n{extra}---\n# Decision\n"
+FIXES = {"repoint", "keep", "use", "create", "add", "name", "demote", "split", "grade", "re-verify", "run"}
 
 
 def run(root, *args, audit_days=0):
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
         code = check_context.main([str(root), "--audit-days", str(audit_days), *args])
+    # Every message ends with its fix: the text after the last ": " is an instruction.
+    for line in out.getvalue().splitlines():
+        if line.startswith(("ERROR ", "WARN ")):
+            assert line.rsplit(": ", 1)[-1].split()[0].rstrip(",") in FIXES, line
     return code, out.getvalue()
 
 
@@ -75,6 +80,14 @@ with tempfile.TemporaryDirectory() as folder:
     (root / "agent-context/decisions/ADR-002-async.md").write_text(ADR.format(status="done", extra=""), encoding="utf-8")
     code, out = run(root)
     assert "decision status 'done'" in out and "ADR-002 lacks supersedes: ADR-001" in out, out
+    old = root / "agent-context/decisions/ADR-001-sync.md"
+    old.write_text(ADR.format(status="superseded", extra="superseded-by: ADR-009\n"), encoding="utf-8")
+    code, out = run(root)
+    assert code == 1 and "superseded-by ADR-009 has no decision record: create the record or remove the field" in out, out
+    old.write_text(ADR.format(status="superseded", extra=""), encoding="utf-8")
+    code, out = run(root)
+    assert code == 1 and "status superseded without superseded-by: name the successor" in out, out
+    old.write_text(ADR.format(status="superseded", extra="superseded-by: ADR-002\n"), encoding="utf-8")
     (root / "agent-context/decisions/ADR-002-async.md").write_text(ADR.format(status="accepted", extra="supersedes: ADR-001\n"), encoding="utf-8")
 
     (root / "agent-context/orphan.md").write_text("x" * 30000, encoding="utf-8")

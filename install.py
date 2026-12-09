@@ -88,12 +88,13 @@ def main(argv=None):
     if args.no_hooks:
         return 0
     # Claude Code: exec form, so no shell and no PATH lookup is involved.
+    # 30 s: the hook runs Git and the checker once; a turn must not wait longer for a reminder.
     edit_hooks(claude_settings, {"type": "command", "command": Path(sys.executable).as_posix(), "args": [script], "timeout": 30})
     if codex_hooks.parent.is_dir():
         launcher = "py -3" if os.name == "nt" and shutil.which("py") else f'"{Path(sys.executable).as_posix()}"'
         entry = {"type": "command", "command": f'{launcher} "{script}"', "timeout": 30, "statusMessage": "Checking agent context"}
         edit_hooks(codex_hooks, entry)
-        print("Codex runs a new hook only after you trust it: open Codex and run /hooks once.")
+        print("Codex runs a hook only after you trust it: open Codex and run /hooks, now and whenever this entry changes.")
     else:
         print(f"skipped    Codex hook: {codex_hooks.parent} does not exist")
     return 0

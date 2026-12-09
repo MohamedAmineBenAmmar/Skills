@@ -19,11 +19,11 @@ from pathlib import Path
 import check_context
 
 ENTRY = set(check_context.ENTRY)
-LIMIT = 12  # lines of each kind shown to the agent
+LIMIT = 12  # lines of each kind shown to the agent: enough to act on, short enough to read
 
 
 def git(root, *args):
-    result = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, encoding="utf-8", timeout=20)
+    result = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, encoding="utf-8", timeout=20)  # under the 30 s the hook is given
     return result.stdout if result.returncode == 0 else ""
 
 

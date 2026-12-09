@@ -113,8 +113,8 @@ Script checks on 9 December 2026, this version, Python 3.15.2 on Windows 11:
 | Check | Result |
 | --- | --- |
 | `scripts/test_scaffold.py` | Passed |
-| Fresh scaffold with `--ui` in a five-file Git repository | 27 files created; second run 0 created, 27 kept; `AGENTS.md` 40 lines and 2,353 bytes; checker 0 errors, 0 warnings |
-| The same repository with one module page, its pointer rule and a quality row filled by hand | Checker 0 errors, 0 warnings; startup 2,439 bytes |
+| Fresh scaffold with `--ui` in a five-file Git repository | 27 files created; second run 0 created, 27 kept; `AGENTS.md` 40 lines and 2,466 bytes; checker 0 errors, 0 warnings |
+| The same repository with one module page, its pointer rule and a quality row filled by hand | Checker 0 errors, 0 warnings |
 
 Agent runs of this version on 9 December 2026: a fresh Claude Code subagent (Sonnet) was given only the user request and the path of `SKILL.md`, in a 16-file Python repository with three features, one decision document and a contributing guide. pytest and ruff were not installed.
 
@@ -124,6 +124,17 @@ Agent runs of this version on 9 December 2026: a fresh Claude Code subagent (Son
 | 2, after those fixes | Same repository: 0 tracked files modified; `AGENTS.md` 45 lines and 3,008 bytes; checker 0 errors, 0 warnings; the critical constraint written once, in `AGENTS.md`, and not repeated in `rules.md`; facts from the contributing guide carry a source comment. 5 minor points listed; 2 led to a wording fix |
 
 Observed variation: run 2 deleted two `.gitkeep` files that the scaffold had created in folders it then filled. The skill now says to leave them.
+
+Other models, same day and repository, on the text before the last wording fixes. The agent was not given the path of the skill; the prompt said that skills were available (Haiku) or asked which skill was used (Codex).
+
+| Model and tool | Skill found | Result |
+| --- | --- | --- |
+| Haiku in Claude Code | Yes | 0 tracked files modified; 3 module pages, each with its revision line; 3 pointer rules; `AGENTS.md` 44 lines and 3,262 bytes; checker 0 errors, 0 warnings; it called the five test functions by hand and recorded that this is not a pytest run |
+| Codex CLI 0.172.0, medium reasoning | Yes | 0 tracked files modified; 3 pointer rules; `AGENTS.md` 40 lines and 2,473 bytes; checker 0 errors, 0 warnings |
+
+Under Codex the sandbox could not start `python`, `python3` or `py`. The agent found an installed interpreter by its path, which the skill now says to do.
+
+On the text that ships, Sonnet got the user's request only, in the repository without context. It found the skill from its description and passed: 0 tracked files modified, 3 module pages with their revision lines, 3 pointer rules, `AGENTS.md` 44 lines and 3,035 bytes, checker 0 errors and 0 warnings, `plan.md` left unfilled.
 
 Agent runs of the previous version (before the pages for security, reliability, quality, plans, references and generated output, and before pointer rules), on 8 December 2026 with Claude Code 2.1.332 (Sonnet agents) and Codex CLI 0.172.0 (GPT-6.2 Astra), one run per case, in throwaway repositories.
 
@@ -140,7 +151,7 @@ Observed variations: at 70 features the agent listed one row per domain in `AGEN
 ## Limits
 
 - The analysis establishes what the code does. What a feature is meant to do arrives later, through `update-agent-context`, from decisions and statements.
-- This version was run twice by a Claude Code subagent on one small repository. It was not run under Codex, on a large repository or on a repository that already has context; those cases were run once on the previous version.
+- This version was run five times on one small repository: Sonnet three times, Haiku once and Codex once. Only the last Sonnet run used the text that ships. It was not run on a large repository or on a repository that already has context; those cases were run once on the previous version.
 - Pointer rules are a Claude Code feature. Codex is routed by the task table in `AGENTS.md`.
 - The skill does not install a CI job. The Stop hook is installed per device by `install.py`, not per repository.
 

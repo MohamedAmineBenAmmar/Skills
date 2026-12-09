@@ -25,8 +25,10 @@ Three scripts carry what must not depend on the model:
 | Script | Role |
 | --- | --- |
 | `create-agent-context/scripts/scaffold.py` | Creates missing files in create-only mode, so nothing existing is overwritten |
-| `update-agent-context/scripts/check_context.py` | The context checker: 7 kinds of error and 6 kinds of warning, each message ending with its fix |
+| `update-agent-context/scripts/check_context.py` | The context checker: 9 errors and 7 warnings, each message ending with its fix |
 | `update-agent-context/scripts/context_hook.py` | The Stop hook for both tools. Silent in a repository without `agent-context/` |
+
+`evals/` holds the sample repository and four scenarios with pass criteria, to rerun after a change to a skill or with a new model. `ALIGNMENT.md` maps the skills to the published guidance, row by row, with what is only partly met.
 
 Run the checker by hand, or in the repository's check runner:
 

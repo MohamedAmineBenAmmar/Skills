@@ -37,6 +37,20 @@ A rule is never reported as holding without the search or the check result that 
 
 The checker warns when the newest record under `history/` with `audit` in its name is older than 30 days, so every update run and every Stop hook that reports an error brings the reminder. To run the audit on a timer instead, use the scheduler of either tool: `/schedule` in Claude Code, [scheduled tasks](https://developers.openai.com/codex/automations) in Codex.
 
+## Run it on a schedule
+
+The checker only reminds. To run the audit unattended, start either tool headless from a scheduler or a CI job inside the repository, then review the diff it leaves:
+
+~~~powershell
+claude -p "Audit the agent context of this repository."
+~~~
+
+~~~powershell
+codex exec -s workspace-write "Audit the agent context of this repository."
+~~~
+
+The Codex form was run on 9 December 2026 and found this skill from that request. Claude Code also has a built-in `/doctor prompt-audit` (from v2.1.283) that checks instruction files for references that no longer exist and for contradictions. It does not compare rules with the code or grade modules, so the two complement each other.
+
 ## Guarantees
 
 | Guarantee | How it is kept |
@@ -90,13 +104,24 @@ Agent runs on 9 December 2026: a fresh Claude Code subagent (Sonnet) was given t
 
 Run 2 read the float rule in the code's favor, because the result was still an integer. The skill now says to judge a rule by its wording; run 3, on that text, graded it broken. Run 3 also moved the two constraints that `AGENTS.md` and `rules.md` both carried to a single owner, which is why its startup size is larger. Runs 1, 2 and 3 listed 22, 7 and 7 unclear points; each led to a wording fix or is a judgment the skill leaves open.
 
+Other models, same day and repository, on the text before the last wording fixes. The agent was not given the path of the skill; the prompt said that skills were available (Haiku) or asked which skill was used (Codex).
+
+| Model and tool | Skill found | Result |
+| --- | --- | --- |
+| Haiku in Claude Code | Yes | Checker 5 errors to 0 and 1 warning to 0; startup 3,397 to 3,349 bytes; `print()` rule and float rule broken, deleted test reported as lost enforcement; billing B to C; audit record written; source, tests and human documents untouched |
+| Codex CLI 0.172.0, medium reasoning | Yes | The same findings; it also ran the code to confirm that a client total is ignored and that a fractional price yields a float total. Defect: it deleted the whole "Working commands" section of `AGENTS.md` as findable in the code, which took startup from 3,397 to 2,966 bytes. Step 5 now says the commands stay |
+
+Under Codex the sandbox could not start `python`, `python3` or `py`. The agent found an installed interpreter by its path, which the skill now says to do.
+
+On the text that ships, Codex got the user's request only. It found the skill and passed: checker 5 errors to 0 and 1 warning to 0, startup 3,397 to 3,221 bytes, both broken rules and the lost check reported, billing graded C, audit record written, source untouched, and the working commands kept.
+
 The procedure descends from the audit pass of `update-agent-context`, which one agent run on 8 December 2026 used on a clone of a real backend: 15 checker errors reduced to 0 with 7 lines changed.
 
 ## Limits
 
 - Whether a rule holds is judged by the agent from a search or a check result. A rule that no search can express gets the status the evidence supports, which may be "holds, unenforced" with the search named.
 - The audit does not fix code. A broken rule becomes a backlog item.
-- The three agent runs used one small repository with planted defects, under Claude Code. The skill was not run under Codex or on a large repository. One of three runs misjudged a rule before the wording was tightened, so read the rule table of a report before acting on it.
+- The six agent runs used one small repository with planted defects: Sonnet three times, Haiku once and Codex twice. Only the last Codex run used the text that ships. The skill was not run on a large repository. One run misjudged a rule before the wording was tightened, so read the rule table of a report before acting on it.
 
 ## Install
 
