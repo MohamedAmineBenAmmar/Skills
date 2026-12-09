@@ -113,7 +113,7 @@ Script checks on 9 December 2026, this version, Python 3.15.2 on Windows 11:
 | Check | Result |
 | --- | --- |
 | `scripts/test_scaffold.py` | Passed |
-| Fresh scaffold with `--ui` in a five-file Git repository | 27 files created; second run 0 created, 27 kept; `AGENTS.md` 40 lines and 2,466 bytes; checker 0 errors, 0 warnings |
+| Fresh scaffold with `--ui` in a five-file Git repository | 27 files created; second run 0 created, 27 kept; `AGENTS.md` 40 lines and 2,556 bytes; checker 0 errors, 0 warnings |
 | The same repository with one module page, its pointer rule and a quality row filled by hand | Checker 0 errors, 0 warnings |
 
 Agent runs of this version on 9 December 2026: a fresh Claude Code subagent (Sonnet) was given only the user request and the path of `SKILL.md`, in a 16-file Python repository with three features, one decision document and a contributing guide. pytest and ruff were not installed.

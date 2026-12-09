@@ -93,7 +93,12 @@ python install.py
 
 ## Change a skill
 
-Edit it in this repository, run the four self-checks, commit, push, then update each device.
+Start from the evaluation, as Anthropic's skill guide asks:
+
+1. Write the case the change must fix as a scenario in `evals/README.md` and a check in `evals/grade.py`.
+2. Run it on the current skill and see it fail.
+3. Change the skill, then rerun the scenario with each model the skill is used with, and the trigger test (`evals/triggers.md`).
+4. Run the four self-checks, commit, push, then update each device.
 
 ~~~powershell
 python update-agent-context/scripts/test_check_context.py

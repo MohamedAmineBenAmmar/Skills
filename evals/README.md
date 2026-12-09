@@ -62,6 +62,14 @@ For scenario 4 the hook must be registered and trusted on the device (`python in
 
 ## Results
 
-The runs of 9 December 2026 are in each skill's README and summarized by round in `ALIGNMENT.md`. Scenario 4 ran once, under Codex, with the hook passed as a setting of that run and the trust check bypassed, and with one more sentence in the prompt asking the agent to report hook messages. The only run without a skill was a Haiku run of scenario 2 that did not invoke it: 4 of 8 events passed.
+The runs of 9 December 2026 are in each skill's README and summarized by round in `ALIGNMENT.md`. Scenario 4 ran once, under Codex, with the hook passed as a setting of that run and the trust check bypassed, and with one more sentence in the prompt asking the agent to report hook messages. Baseline on 9 December 2026, Sonnet told not to use any skill, graded by `grade.py`:
+
+| Scenario | Without the skill | With it (Sonnet, Haiku, Opus, Codex) |
+| --- | --- | --- |
+| 1, create | 4 of 8: only `AGENTS.md` and `CLAUDE.md`, no module pages, pointer rules or knowledge folder | 8 of 8 in every run graded |
+| 2, update | 7 of 12: the agent's own unanswered proposal recorded, no plan file, `quality.md` changed | 12 of 12 |
+| 3, audit | 1 of 7: it changed the source and added a test, left the pages stale, wrote no record | 7 of 7, source untouched |
+
+Trigger test: Haiku, Sonnet, Opus and Codex each answered 14 of 14. For request 14 the Claude models named `security-review` or none, and Codex a review skill, none of the three context skills.
 
 The `context` and `drift` branches carry the line of `AGENTS.md` that the scaffold writes now. The runs before round 5 used the same sample with the earlier line.
