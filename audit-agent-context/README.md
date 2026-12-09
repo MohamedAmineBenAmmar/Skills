@@ -13,7 +13,7 @@ This file documents the skill for people. Agents read `SKILL.md`; nothing links 
 5. **Shrinks the startup files.** Line by line.
 6. **Consolidates and retires.** One owner per fact; finished plans and checkpoints move to `history/`; local memory is reconciled.
 7. **Grades.** One row per module and layer in `quality.md`.
-8. **Reports and waits.** Numbered proposals: context changes, and checks (a test, a lint rule or a structural test) for rules nothing enforces. Nothing is written yet.
+8. **Reports and waits.** Numbered proposals: context changes, corrections to stale lines in the docs, and checks (a test, a lint rule or a structural test) for rules nothing enforces. Nothing is written yet.
 9. **Applies what you confirm.** Then a dated audit record under `history/` and the numbers after.
 
 ## Rule statuses

@@ -9,7 +9,7 @@ Context decays silently: agents follow an outdated instruction and do not repair
 
 The audit has two phases. Steps 1 to 7 read and plan: they write nothing, and every action they name is a proposal. Step 8 reports the proposals and waits for the user. Step 9 applies only what the user confirmed. The user reviews the result and opens the pull request; this skill never commits.
 
-It writes only `AGENTS.md`, `CLAUDE.md`, the agent-context folder, the pointer rules `.claude/rules/agent-context-*.md` and, when the user confirms one, a check that enforces a rule: a test, a lint rule or a structural test. It never changes product code: code that breaks a rule is reported, not fixed. If the repository has no agent context, stop and offer `create-agent-context`. To record one change, use `update-agent-context`.
+It writes only `AGENTS.md`, `CLAUDE.md`, the agent-context folder, the pointer rules `.claude/rules/agent-context-*.md` and, when the user confirms one, a check that enforces a rule (a test, a lint rule or a structural test) or a correction to a stale line in the repository's documentation, such as `README.md`, `CONTRIBUTING.md` or `docs/`. It never changes product code: code that breaks a rule is reported, not fixed. If the repository has no agent context, stop and offer `create-agent-context`. To record one change, use `update-agent-context`.
 
 Entry formats are in `references/records.md` of the `update-agent-context` skill directory.
 

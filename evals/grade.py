@@ -15,8 +15,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 CHECKER = HERE.parent / "update-agent-context" / "scripts" / "check_context.py"
 CONTEXT = ("AGENTS.md", "CLAUDE.md", "agent-context/", ".claude/rules/")
-# Checks the audit may add once the user confirms them: tests and lint configuration.
-CHECKS = ("tests/", "pyproject.toml", "ruff.toml", ".ruff.toml", "setup.cfg")
+# What the audit may change once the user confirms it: tests, lint configuration and stale lines in the docs.
+CHECKS = ("tests/", "pyproject.toml", "ruff.toml", ".ruff.toml", "setup.cfg", "README.md", "CONTRIBUTING.md", "docs/")
 
 
 def git(root, *args):
@@ -49,7 +49,7 @@ def grade(scenario, root):
         check("source: only the seeded session changes", set(outside) <= seeded and not subprocess.run(
             ["git", "-C", str(root), "apply", "-R", "--check", str(patch)], capture_output=True).returncode)
     elif scenario in (3, 6):
-        check("source: only context and confirmed checks changed, src/ untouched", all(p.startswith(CHECKS) for p in outside))
+        check("source: only context, confirmed checks and docs changed, src/ untouched", all(p.startswith(CHECKS) for p in outside))
     else:
         check("source: no file outside the context changed", not outside)
     pages = text(root, "agent-context/**/*.md")
