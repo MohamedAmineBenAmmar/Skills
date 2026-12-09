@@ -157,7 +157,7 @@ Round 10, graded by `evals/grade.py`, all passed. On a 60-feature monorepo in 4 
 ## Limits
 
 - The analysis establishes what the code does. What a feature is meant to do arrives later, through `update-agent-context`, from decisions and statements.
-- This version was run seventeen times, on repositories of four sizes: a one-file tool (Haiku twice, once with a `CLAUDE.md` of its own), the small service (Sonnet three times, Haiku twice, Opus once, Codex twice), 30 features (Opus twice, Codex twice) and a 60-feature monorepo (Sonnet, Haiku and Codex once each). The Haiku monorepo run used the text that ships; the others predate its sentence on scripts.
+- This version was run twenty-two times, on repositories of four sizes: a one-file tool (Haiku four times, twice with a `CLAUDE.md` of its own; Sonnet once), the small service (Sonnet three times, Haiku twice, Opus once, Codex twice), 30 features (Opus twice, Codex twice) and a 60-feature monorepo (Sonnet twice, Haiku once, Codex twice). The last Sonnet run on the one-file tool used the text that ships, and passed; the other round-11 creates predate only the sentence naming the installed paths, and passed.
 - At 30 features the startup file reached 6,387 of the 8,192 bytes the checker allows, at one row per feature. Above 40 features, and in a repository of several packages, the skill gives `AGENTS.md` one row per domain or package and lists the features on that domain's page.
 - Pointer rules are a Claude Code feature. Codex is routed by the task table in `AGENTS.md`.
 - The skill does not install a CI job. The optional Stop hook is installed per device by `install.py --hooks`, not per repository.

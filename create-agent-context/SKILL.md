@@ -117,7 +117,7 @@ Codex has no path-scoped rules. It reads `AGENTS.md` from the repository root do
 
 ## 6. Verify and report
 
-Run `python <update-agent-context skill directory>/scripts/check_context.py <repository root>` and fix every error and warning in the files this run created. `<update-agent-context skill directory>` is the folder named `update-agent-context` beside this skill's directory. Then follow one route as a new reader would: open one module row of `AGENTS.md`, open the page it links, open the source path that page names, and open the check it names. The route passes when all four exist and agree.
+Run `python <update-agent-context skill directory>/scripts/check_context.py <repository root>` and fix every error and warning in the files this run created. `<update-agent-context skill directory>` is the folder named `update-agent-context` beside this skill's directory: `~/.claude/skills/update-agent-context` in Claude Code and `~/.agents/skills/update-agent-context` in Codex, when installed for the user. Those folders may be links, which `find` does not follow, so test the path itself. Then follow one route as a new reader would: open one module row of `AGENTS.md`, open the page it links, open the source path that page names, and open the check it names. The route passes when all four exist and agree.
 
 Report: files created, files kept, pointer rules created, pages filled, pages left empty with the reason, and what could not be established. Never invent an owner, an approval, a command or a passing result.
 

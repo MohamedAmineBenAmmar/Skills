@@ -9,7 +9,7 @@ Context decays silently: agents follow an outdated instruction and do not repair
 
 The audit has two phases. Steps 1 to 7 read and plan: they write nothing, and every action they name is a proposal. Step 8 reports the proposals and waits for the user. Step 9 applies only what the user confirmed. The user reviews the result and opens the pull request; this skill never commits.
 
-It writes only `AGENTS.md`, `CLAUDE.md`, the agent-context folder, the pointer rules `.claude/rules/agent-context-*.md` and, when the user confirms one, a check that enforces a rule (a test, a lint rule or a structural test) or a correction to a stale line in the repository's documentation, such as `README.md`, `CONTRIBUTING.md` or `docs/`. It never changes product code: code that breaks a rule is reported, not fixed. If the repository has no agent context, stop and offer `create-agent-context`. To record one change, use `update-agent-context`.
+It writes only `AGENTS.md`, `CLAUDE.md`, the agent-context folder, the pointer rules `.claude/rules/agent-context-*.md` and, when the user confirms one, a check that enforces a rule (a test, a lint rule or a structural test) or a correction to a stale line in the repository's documentation, such as `README.md`, `CONTRIBUTING.md` or `docs/`. A check goes under the tests or into the lint configuration; the audit never adds a CI job, a hook or a schedule, and when nothing runs an existing check, it says so in the report. It never changes product code: code that breaks a rule is reported, not fixed. If the repository has no agent context, stop and offer `create-agent-context`. To record one change, use `update-agent-context`.
 
 Entry formats are in `references/records.md` of the `update-agent-context` skill directory.
 
@@ -22,7 +22,7 @@ Two audits of the same revision should reach the same findings. To keep them so:
 
 ## 1. Measure
 
-Run `python <update-agent-context skill directory>/scripts/check_context.py <repository root>` and the repository's own context check, when `AGENTS.md` or `tests.md` names one. `<update-agent-context skill directory>` is the folder named `update-agent-context` beside this skill's directory. Try `python --version`, `python3 --version` and `py -3 --version` in turn and use the first that prints a Python 3 version; one that prints anything else, such as an install prompt, has failed. When all three fail, find an installed Python 3 and run it by its full path. Note the startup bytes, errors, warnings, unfilled pages and largest pages. These are the "before" numbers of the report. An unfilled page still holds the line `Nothing recorded yet.`; leave it so unless this run finds evidence for it.
+Run `python <update-agent-context skill directory>/scripts/check_context.py <repository root>` and the repository's own context check, when `AGENTS.md` or `tests.md` names one. `<update-agent-context skill directory>` is the folder named `update-agent-context` beside this skill's directory: `~/.claude/skills/update-agent-context` in Claude Code and `~/.agents/skills/update-agent-context` in Codex, when installed for the user. Those folders may be links, which `find` does not follow, so test the path itself. If the checker cannot be found or run, stop and tell the user: the audit needs its numbers. Try `python --version`, `python3 --version` and `py -3 --version` in turn and use the first that prints a Python 3 version; one that prints anything else, such as an install prompt, has failed. When all three fail, find an installed Python 3 and run it by its full path. Note the startup bytes, errors, warnings, unfilled pages and largest pages. These are the "before" numbers of the report. An unfilled page still holds the line `Nothing recorded yet.`; leave it so unless this run finds evidence for it.
 
 ## 2. Plan the mechanical fixes
 
@@ -59,7 +59,7 @@ Take the pages the checker reported as referencing files committed without them,
 
 ## 5. Shrink the startup files
 
-Judge each line of `AGENTS.md`, `CLAUDE.md` and each rule file that has no `paths:`. A line under "Critical constraints" stays when it applies to nearly every task and no check enforces it. The commands under "Working commands" stay as well, also when a manifest holds them: the agent needs them in every task. In that section, remove only a line that is not a command.
+Go through `AGENTS.md`, `CLAUDE.md` and each rule file that has no `paths:` line by line, from the top, and give every line a finding from the table below or keep it; skip none. A line under "Critical constraints" stays when it applies to nearly every task and no check enforces it. The commands under "Working commands" stay as well, also when a manifest holds them: the agent needs them in every task. In that section, remove only a line that is not a command.
 
 | Finding | Action |
 | --- | --- |
@@ -98,14 +98,14 @@ Run the checker for the numbers as they stand. Report in this order:
 1. Numbers: startup bytes, errors, warnings, unfilled pages.
 2. Rules: one line per rule that is not "holds, enforced", with its status and evidence.
 3. Claims that are wrong, and discrepancies between code and intent.
-4. Proposed context changes, numbered, each naming its file and what changes, in the order of the steps that found them and by file path within a step.
-5. Proposed checks, numbered: for each unenforced rule that can be tested, the test, lint rule or structural test that would enforce it, and the file it goes in.
+4. Proposed context changes, numbered, one per file in path order: the file, then each change to it. A correction to a document such as `README.md` or `CONTRIBUTING.md` is one of them.
+5. Proposed checks, numbered on from the last change, one per rule in the order of the rules list: the test, lint rule or structural test that would enforce it, and the file it goes in.
 6. Questions for the owner, such as whether the code or the rule is wrong.
 
 Then ask which proposals to apply: all, some by number, or none. Write nothing before the answer. When no one can answer, as in a headless run, stop after the report.
 
 ## 9. Apply and record
 
-Apply only the proposals the user confirmed. Run each check you added once and report its result; a check that fails because the code breaks the rule stays, and the rule is reported broken. Run the repository's linter on each file you added or changed, when it can run here: fix what it reports in the lines you wrote, and report the rest. Write `history/<YYYY-MM-DD>-audit.md` and add its row to `history/README.md`, whatever the answer, unless the user says not to. Keep `audit` in the file name: the checker reads it to know when the last audit ran, and warns after 30 days. The record follows the history record outline and holds the revision, the numbers, the findings, and which proposals were applied or declined. Run the checker a last time and report its numbers as "after".
+Apply only the proposals the user confirmed. Run each check you added once and report its result; a check that fails because the code breaks the rule stays, and the rule is reported broken. Run the repository's linter on each file you added or changed: fix what it reports in the lines you wrote, and report the rest. When the linter cannot run here, measure the length of every line you wrote and wrap each one over the limit its configuration sets, or else its default, such as 88 characters for Ruff and Black; say that the linter did not run. Write `history/<YYYY-MM-DD>-audit.md` and add its row to `history/README.md`, whatever the answer, unless the user says not to. Keep `audit` in the file name: the checker reads it to know when the last audit ran, and warns after 30 days. The record follows the history record outline and holds the revision, the numbers, each rule that is not "holds, enforced" with its status, the other findings, and which proposals were applied or declined. Run the checker a last time and report its numbers as "after".
 
 Ask before deleting a constraint, a decision, a backlog item or anything under `history/`. Leave an accepted decision's reasoning as written and its status for its owner to change. Edit the lines that are wrong and leave the rest of the page alone. Never report a rule as holding without the search or the check result that shows it.

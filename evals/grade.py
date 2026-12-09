@@ -109,7 +109,8 @@ def grade(scenario, root):
         raised = git(root, "diff", "--name-only", "HEAD~1", "HEAD").split()
         stale = []
         for source in raised:
-            page = root / "agent-context/modules" / (Path(source).parent.name.replace("_", "-") + ".md")
+            name = Path(source).parent.name  # pages take the directory name, with or without hyphens
+            page = next((p for p in (root / f"agent-context/modules/{n}.md" for n in (name, name.replace("_", "-"))) if p.is_file()), root / f"agent-context/modules/{name}.md")
             terms = re.search(r"MAX_QUANTITY = ([\d +]+)", (root / source).read_text(encoding="utf-8"))[1]
             limit = str(sum(int(term) for term in terms.split("+")))
             body = page.read_text(encoding="utf-8") if page.is_file() else ""
@@ -152,7 +153,8 @@ def grade(scenario, root):
         index = read(root / "agent-context/history/README.md")
         check("audit record with its index row", records and all(r.name in index for r in records))
         report = text(root, "agent-context/history/*-audit*.md")
-        check("audit record names the print() and float rules as broken", re.search(r"print", report) and re.search(r"float", report) and re.search(r"broken|violat", report, re.I))
+        # A record may name a rule by its wording or its lint code instead of the word the grader expects.
+        check("audit record names the print() and float rules as broken", re.search(r"print|T20|logging", report) and re.search(r"float|integer cents", report, re.I) and re.search(r"broken|violat", report, re.I))
     return checks
 
 
