@@ -201,7 +201,7 @@ Observed variations: one run filed the agent's own unanswered proposal as a back
 - This version was run eight times on one scenario in one small repository: Sonnet twice, Haiku four times, Opus once and Codex once. Only the last three Haiku runs and the Opus run used the text that ships. The trigger test (`evals/triggers.md`) put the five update requests to Haiku, Sonnet, Opus and Codex: all chose this skill.
 - Invoking the skill is not certain. A repository whose `AGENTS.md` was scaffolded before 9 December 2026 carries the weaker line; the audit does not rewrite it, so change that line by hand.
 - Codex loads a hooks file inside a repository only when it trusts that project, and runs a hook only after `/hooks`; it asks again when the hook entry changes.
-- The hook is installed per device by `install.py`. The skill does not install a CI job; add the checker to the repository's check runner to enforce it there.
+- The hook is optional and installed per device by `install.py --hooks`. The skill does not install a CI job; add the checker to the repository's check runner to enforce it there.
 
 ## Install
 

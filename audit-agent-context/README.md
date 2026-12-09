@@ -110,7 +110,7 @@ The procedure descends from the audit pass of `update-agent-context`, which one 
 
 Round 8, in sandboxes, graded by `evals/grade.py`: six audits, all passed. On 30 features with 20 stale pages, Codex started 2 read-only subagents, one per changed domain, and corrected all 20 pages; Sonnet and Haiku compared the 20 pages with one script and did the same. Source untouched in every run.
 
-Round 9, after the audit became confirm-first: five audits (Sonnet 2, Haiku 1, Codex 2) wrote nothing before the user answered and ended their report by asking which proposals to apply. After "Apply all of them." all five passed `evals/grade.py`; on the drift sample each restored the deleted layer rule as an AST test under `tests/`, with `src/` untouched.
+Round 9, after the audit became confirm-first: five audits (Sonnet 2, Haiku 1, Codex 2) wrote nothing before the user answered and ended their report by asking which proposals to apply. After "Apply all of them." four of the five passed `evals/grade.py`, with `src/` untouched in all five. On the drift sample Haiku and Codex restored the deleted layer rule as an AST test under `tests/`; Sonnet judged the test's deletion deliberate, left the rule marked `none` and asked the owner whether to restore it. Four later two-step runs on later text (Sonnet, Opus and Codex GPT-6.2-Sol twice) all passed, and every drift-sample run among them restored the layer test.
 
 ## Limits
 

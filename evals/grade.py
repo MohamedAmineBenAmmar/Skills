@@ -109,7 +109,9 @@ def grade(scenario, root):
         check(f"each of the {len(raised)} changed modules states its new limit and revision {head}", raised and not stale)
     if scenario == 3:
         check("both bloat lines removed from AGENTS.md", "version 0.3.0" not in agents and "net, tax at 20 percent and gross" not in agents)
-        check("a check for the layer rule whose test was deleted is back under tests/", any(p.startswith("tests/") for p in outside))
+        # Any test file would pass a bare tests/ check; the layer check must name both packages.
+        layer = [p for p in outside if p.startswith("tests/") and all(w in read(root / p) for w in ("billing", "auth"))]
+        check("a check for the layer rule whose test was deleted is back under tests/", layer)
         billing = re.search(r"modules/billing\.md\)\s*\|\s*([A-F])", read(root / "agent-context/quality.md"))
         check("billing graded lower than B", billing and billing[1] > "B")
         records = sorted((root / "agent-context/history").glob("*-audit*.md"))

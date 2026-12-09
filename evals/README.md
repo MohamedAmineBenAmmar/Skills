@@ -59,7 +59,7 @@ codex exec -s workspace-write -C <folder> "<request>"   # no --ephemeral: subage
 codex exec resume --last -s workspace-write "Apply all of them."   # the confirmation turn of scenarios 3 and 6, run inside <folder>
 ```
 
-For scenario 4 the hook must be registered and trusted on the device (`python install.py`, then `/hooks` in Codex).
+For scenario 4 the hook must be registered and trusted on the device (`python install.py --hooks`, then `/hooks` in Codex), or registered for the one clone in its `.claude/settings.json`.
 
 ## Results
 
