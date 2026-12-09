@@ -7,7 +7,7 @@ This file documents the skill for people. Agents read `SKILL.md`; nothing links 
 ## What it does
 
 1. **Collects evidence.** The user's instruction, the changed files, what the user accepted, rejected or corrected in the conversation, and what stays unknown.
-2. **Routes each item to its owner.** A table of 29 cases maps a kind of evidence to the one page that owns it and to what to write there.
+2. **Routes each item to its owner.** A table of 31 cases maps a kind of evidence to the one page that owns it and to what to write there.
 3. **Writes.** It re-reads the target, searches before adding, and edits only the lines that changed.
 4. **Verifies and reports.** It runs the checker and reports what changed, the evidence used, what it did not record and why, and what is pending.
 
@@ -122,7 +122,7 @@ It skips fenced blocks, the folders `history/`, `references/` and `generated/`, 
 | Write behind an authority gate and an evidence gate | Anthropic's harness lets a session change the pass flag and nothing else ([Effective harnesses](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents)). MADR gives a decision a status and a supersession link ([MADR](https://adr.github.io/madr/)) | Only the person who decides makes a decision accepted. A behavior claim names its source and its check. A replaced decision is superseded, not edited |
 | Keep working state small and resumable | Anthropic: incremental sessions resume from a progress file and Git history. After compaction Claude Code restores the root startup file but not the pages ([Context window](https://code.claude.com/docs/en/context-window)) | `status.md` holds one checkpoint that is replaced, and it is updated before a session ends or compacts |
 | Team knowledge belongs in the repository | OpenAI: required team guidance belongs in `AGENTS.md` or checked-in documents, not in generated memory ([Memories](https://learn.chatgpt.com/docs/customization/memories)) | Machine-specific facts stay in local memory. The audit promotes facts every contributor needs |
-| Progressive disclosure | Both vendors and the [Agent Skills specification](https://agentskills.io/specification) | The body is 81 lines. The record outlines load only when needed, and the audit is a separate skill |
+| Progressive disclosure | Both vendors and the [Agent Skills specification](https://agentskills.io/specification) | The body is 85 lines. The record outlines load only when needed, and the audit is a separate skill |
 
 One tension is deliberate. Anthropic found that a restrictive writing rule removed much of the benefit of memory on strong models. This skill keeps a list of write rules anyway, because it edits documentation that a whole team and two tools share, where a wrong edit costs more than in an agent's private notes.
 
@@ -137,6 +137,26 @@ Script checks on 9 December 2026, this version, Python 3.15.2 on Windows 11, in 
 | The same change committed without the page | Checker warning: 1 referenced file committed without this page since the recorded commit |
 | The document named in a `<!-- source: -->` comment changed | `--changed` listed the page |
 | The module's directory renamed | 3 errors, each with its fix: the pointer rule's glob and two paths |
+
+Agent runs of this version on 9 December 2026: a fresh Claude Code subagent (Sonnet) was given the path of `SKILL.md` and a session of eight events in a repository with context: a behavior change whose test could not run, a rename, work spanning several sessions with one accepted choice, a second accepted choice, the user's "maybe later", the agent's own unanswered proposal, a machine-specific fact, and the session ending.
+
+| Event | Run 1 | Run 2, after the fixes from run 1 |
+| --- | --- | --- |
+| Source and tests | Untouched | Untouched |
+| Rename | 7 checker errors, all repointed | Repointed |
+| Two accepted choices | Two decision rows | Two decision rows |
+| The user's "maybe later" | Backlog proposal | Backlog proposal |
+| The agent's own unanswered proposal | Nothing | Nothing |
+| Machine-specific fact | Nothing | Nothing |
+| Work spanning sessions | Plan file with steps, progress log and decision log; milestone row; checkpoint | The same |
+| Behavior change, test not run | Item kept open, in a state the agent invented | Item kept open, state "implemented, check not run" as the skill now prescribes |
+| `quality.md` | Untouched | Untouched |
+| Size of the edit | 14 files, 46 lines added, 36 removed | 16 files, 42 added, 27 removed |
+| Checker | 0 errors, 0 warnings | 0 errors, 0 warnings |
+
+The Stop hook, run as a process on the result of run 1, sent the agent back once and named three root pages that reference the changed files and were not edited.
+
+Observed variation: the two runs numbered the new decisions differently (`D-002` and `D-003`, then `D-001` and `D-002`), because the existing row carried the ID of an outside document. The skill now says that such an ID is not the page's series. Run 1 listed 15 unclear points and run 2 listed 6; each led to a wording fix or is a judgment the skill leaves open.
 
 Agent runs of the previous version (before the Stop hook, execution plans, the pages for security and reliability, and the separate audit skill), on 8 December 2026 with Claude Code 2.1.332 (Sonnet agents) and Codex CLI 0.172.0 (GPT-6.2 Astra), one run per case, in throwaway repositories and clones.
 
@@ -156,7 +176,7 @@ Observed variations: one run filed the agent's own unanswered proposal as a back
 - The Stop hook raises a change only when a page references the changed file. A new feature made only of new files is caught by the skill description, not by the hook.
 - The checker compares paths and commits, not meaning. A value that changed in the code is found by the staleness warning and then by the audit.
 - A path written as `<repository>:<path>` is not verified.
-- Each agent case was run once, on the previous version. This version's new routes are covered by the script checks only.
+- This version was run twice by a Claude Code subagent on one scenario in one small repository. It was not run under Codex.
 - The hook is installed per device by `install.py`. The skill does not install a CI job; add the checker to the repository's check runner to enforce it there.
 
 ## Install

@@ -11,11 +11,11 @@ This skill only adds. It never overwrites, rewrites, moves, renames or deletes a
 
 ## 1. Locate the repository
 
-Work at the Git root of the project the session was launched in. If the launch folder holds several repositories and is not one itself, ask which repository to set up, do them one at a time, and offer the workspace router described at the end.
+Work at the Git root of the repository the user named, or else of the folder the session was launched in. If the launch folder holds several repositories and is not one itself, ask which repository to set up, do them one at a time, and offer the workspace router described at the end.
 
 ## 2. Scaffold
 
-Run `python <this skill's directory>/scripts/scaffold.py <repository root>`. Add `--ui` when the project has a user interface. The script needs Python 3 and nothing else; where `python` is something else, use `python3` or `py -3`. Without Python 3, stop and tell the user, because the script is what guarantees that nothing existing is overwritten. The script creates what is missing and prints every file as `created` or `kept`. Fill only files it created in this run, or files that still hold the line `Nothing recorded yet.`
+Run `python <this skill's directory>/scripts/scaffold.py <repository root>`. Add `--ui` when the project has a user interface. The script needs Python 3 and nothing else. Try `python --version`, `python3 --version` and `py -3 --version` in turn and use the first that prints a Python 3 version; one that prints anything else, such as an install prompt, has failed. Without Python 3, stop and tell the user, because the script is what guarantees that nothing existing is overwritten. The script creates what is missing and prints every file as `created` or `kept`. Fill only files it created in this run, or files that still hold the line `Nothing recorded yet.` Delete that line from a page when you give it content. A page the analysis has nothing for keeps the line: that is a normal result, and the checker counts such pages without failing. Leave the `.gitkeep` files where they are.
 
 | Path | Owns |
 | --- | --- |
@@ -64,15 +64,15 @@ Sort every finding into one of three kinds and keep them apart on the page: **im
 | Page | Write | From |
 | --- | --- | --- |
 | Technical requirements, architecture, navigation, tests | What the code shows, each row with its path | Manifests, source, test suites |
-| One `modules/<feature>.md` per feature | The line `Checked at revision` with the short commit hash in a code span, then meaning, implemented behavior, entry points, checks, open questions | The feature sweep |
-| `domain/<product>.md` | Vocabulary, entities, ownership | Source names, existing documents |
+| One `modules/<feature>.md` per feature | The module page outline: scope, the revision line, then intended, implemented, verified and open discrepancies | The feature sweep |
+| `domain/<product>.md` | Vocabulary, entities, ownership. Link the page from `navigation.md` | Source names, existing documents |
 | Product requirements | Capabilities as observed, marked implemented. Mark a capability intended only when a document or the user says so | Routes, features, existing documents |
 | Integration | Boundaries and shared contract patterns | Client code, configuration |
 | App flow, design | Journeys and the visual system as implemented | Routes, screens, styles |
 | Security | Boundaries and handling rules the code enforces, each with its path | Middleware, guards, configuration loading |
 | Reliability | The commands that start the application and its dependencies, where logs and metrics are read, limits a check or a configuration states | Run scripts, compose files, logging and monitoring setup |
 | Rules | Constraints the code enforces or a document states, each with the check, lint or hook that enforces it, or `none`. Guessed conventions stay out | Linters, architecture tests, documents |
-| Quality | One row per module, graded by the scale on the page from this run's findings, with the revision | The feature sweeps |
+| Quality | One row per module, graded by the scale on the page from this run's findings, with the revision. The area cell is a link to the module page | The feature sweeps |
 | Decisions | Only decisions a document, a commit message or the user evidences | Decision documents, the user |
 | Backlog | Unfinished work and debt the code shows, labeled as observed and not selected | TODO markers with context, disabled features |
 | Plan, `plans/` | Only milestones and plans someone agreed | Documents, the user |
@@ -80,15 +80,23 @@ Sort every finding into one of three kinds and keep them apart on the page: **im
 | `examples/` | Real request, response or fixture samples from tests, free of secrets | Test fixtures |
 | `references/` | Only what the repository already ships for a dependency the agent keeps getting wrong, or what the user provides | Vendored documentation, the user |
 | `generated/` | The output of a dump command the repository already has, with the command on its first line | Build and database scripts |
-| `history/` | One dated record of this run: what was analyzed, at which revision, what could not be established. Add its row to the index | This run |
+| `history/` | One dated record of this run: what was analyzed, at which revision, what could not be established. Add its row to the table of `history/README.md`, in the order of its columns | This run |
 
-Write paths in this repository from the repository root, as links or in code spans, so the checker can verify them. Write a path in another repository as `<repository>:<path>`. Keep secrets, credentials and personal data out.
+The format of each kind of entry is in `references/records.md` of the `update-agent-context` skill directory. A module page states the commit it was verified against on a line of its own, written exactly like this, so the checker can compare it with Git:
 
-Context pages stand on their own. When a fact comes from a document under `docs/`, write the whole fact on the context page, name the document in plain words, such as ADR 0001, and end the paragraph or the row with the comment `<!-- source: <path of the document> -->`. The comment is the only place an active page names a path under `docs/`; it lets the checker report the page when that document changes. Links and code-span paths in `AGENTS.md` and on active pages point to source, tests, configuration and other context pages.
+~~~markdown
+Checked at revision `3f9c2ab`.
+~~~
+
+A path in a code span is written from the repository root; a link is relative to the page that holds it. The checker verifies both. Write a path in another repository as `<repository>:<path>`. Keep secrets, credentials and personal data out.
+
+Context pages stand on their own. When a fact comes from a document written for people, such as the readme, a contributing guide or a file under `docs/`, write the whole fact on the context page, name the document in plain words, such as ADR 0001, and end the paragraph or the row with the comment `<!-- source: <path of the document> -->`. The comment is the only place an active page names such a document's path; it lets the checker report the page when that document changes. Links and code-span paths in `AGENTS.md` and on active pages point to source, tests, configuration and other context pages.
 
 ## 5. Wire the startup files
 
-In an `AGENTS.md` the scaffold created: fill the opening sentences, add the code entry for each row and one row per module, list the commands an agent cannot guess including how to run one focused check, and list the constraints that apply to nearly every task and that no check enforces. Leave out anything the agent could find by reading the code. Keep the file under 8 KiB.
+In an `AGENTS.md` the scaffold created: fill the opening sentences, add the code entry for each row that has one, add one row per module, list the commands an agent cannot guess including how to run one focused check, and list the constraints that apply to nearly every task and that no check enforces. Leave out anything the agent could find by reading the code. Keep the file under 8 KiB.
+
+A module row reads `| <Feature> | [<Feature>](agent-context/modules/<feature>.md) | <its main directory or file> |`. A constraint listed under "Critical constraints" is owned there: do not repeat it in `rules.md`, which holds the constraints of one area or one kind of task.
 
 In an `AGENTS.md` that already existed: change no existing line. If it has no route into `agent-context/`, append the task table as a new section. In a `CLAUDE.md` that already existed without the import, add `@AGENTS.md` as its first line and keep the rest.
 
@@ -107,9 +115,9 @@ Codex has no path-scoped rules. It reads `AGENTS.md` from the repository root do
 
 ## 6. Verify and report
 
-Run `python <update-agent-context skill directory>/scripts/check_context.py <repository root>` and fix every error in the files this run created. Follow one route from `AGENTS.md` to its source and its check as a new reader would.
+Run `python <update-agent-context skill directory>/scripts/check_context.py <repository root>` and fix every error and warning in the files this run created. `<update-agent-context skill directory>` is the folder named `update-agent-context` beside this skill's directory. Then follow one route as a new reader would: open one module row of `AGENTS.md`, open the page it links, open the source path that page names, and open the check it names. The route passes when all four exist and agree.
 
-Report: files created, files kept, pages filled, pages left empty with the reason, and what could not be established. Never invent an owner, an approval, a command or a passing result.
+Report: files created, files kept, pointer rules created, pages filled, pages left empty with the reason, and what could not be established. Never invent an owner, an approval, a command or a passing result.
 
 ## Running it again
 

@@ -91,7 +91,7 @@ Changing context that already exists is the job of `update-agent-context`. Check
 | --- | --- | --- |
 | The startup file is a map, not a manual | OpenAI: an `AGENTS.md` of about 100 lines that points into a versioned knowledge base, after one large file failed because it crowded out the task, flattened priorities, rotted and could not be checked ([Harness engineering](https://openai.com/index/harness-engineering/)) | `AGENTS.md` holds a task table that routes to pages. The skill keeps it under 8 KiB |
 | Admit a startup line only if the agent could not find it | Anthropic: leave a line out when the agent could find it by reading the code and would look ([Best practices](https://code.claude.com/docs/en/best-practices)) | The startup file lists commands that cannot be guessed and constraints no check enforces. The rest goes to pages |
-| Progressive disclosure | Both vendors and the [Agent Skills specification](https://agentskills.io/specification): load a short description first, the body on use, detail on demand | Pages enter context only when a route leads to them. The skill body is 115 lines and its templates are never loaded as text |
+| Progressive disclosure | Both vendors and the [Agent Skills specification](https://agentskills.io/specification): load a short description first, the body on use, detail on demand | Pages enter context only when a route leads to them. The skill body is 123 lines and its templates are never loaded as text |
 | Load an area's guidance when its files are opened | Anthropic: an instruction that matters for one part of the codebase belongs in a path-scoped rule, which loads when a matching file is read or edited ([Memory](https://code.claude.com/docs/en/memory)). Codex: place guidance as close to the specialized work as possible ([AGENTS.md guide](https://learn.chatgpt.com/docs/agent-configuration/agents-md)) | One pointer rule per module with a `paths:` list. For Codex, the code entry column of the task table, and a nested `AGENTS.md` when the user agrees |
 | Give every topic an owner | OpenAI's knowledge store has a place for architecture, design decisions, execution plans, product specifications, references, generated output, design, plans, product sense, quality, reliability and security | 27 scaffolded files in 10 folders, one purpose each |
 | Encode a rule once, then enforce it | OpenAI: when documentation falls short, the rule is promoted into code. Anthropic: what must happen every time belongs in a hook, not in an instruction ([Best practices](https://code.claude.com/docs/en/best-practices)) | Each row of `rules.md` names what enforces it, or `none` |
@@ -116,6 +116,15 @@ Script checks on 9 December 2026, this version, Python 3.15.2 on Windows 11:
 | Fresh scaffold with `--ui` in a five-file Git repository | 27 files created; second run 0 created, 27 kept; `AGENTS.md` 40 lines and 2,353 bytes; checker 0 errors, 0 warnings |
 | The same repository with one module page, its pointer rule and a quality row filled by hand | Checker 0 errors, 0 warnings; startup 2,439 bytes |
 
+Agent runs of this version on 9 December 2026: a fresh Claude Code subagent (Sonnet) was given only the user request and the path of `SKILL.md`, in a 16-file Python repository with three features, one decision document and a contributing guide. pytest and ruff were not installed.
+
+| Run | Result |
+| --- | --- |
+| 1 | 25 files scaffolded, 0 tracked files modified; 3 module pages, 1 domain page, 3 pointer rules; `AGENTS.md` 45 lines and 3,168 bytes; checker 0 errors, 0 warnings, 1 page left unfilled (`plan.md`, no agreed milestone); no test result claimed. The agent listed 17 unclear points; each was fixed in the skill text |
+| 2, after those fixes | Same repository: 0 tracked files modified; `AGENTS.md` 45 lines and 3,008 bytes; checker 0 errors, 0 warnings; the critical constraint written once, in `AGENTS.md`, and not repeated in `rules.md`; facts from the contributing guide carry a source comment. 5 minor points listed; 2 led to a wording fix |
+
+Observed variation: run 2 deleted two `.gitkeep` files that the scaffold had created in folders it then filled. The skill now says to leave them.
+
 Agent runs of the previous version (before the pages for security, reliability, quality, plans, references and generated output, and before pointer rules), on 8 December 2026 with Claude Code 2.1.332 (Sonnet agents) and Codex CLI 0.172.0 (GPT-6.2 Astra), one run per case, in throwaway repositories.
 
 | Case | Result |
@@ -131,7 +140,7 @@ Observed variations: at 70 features the agent listed one row per domain in `AGEN
 ## Limits
 
 - The analysis establishes what the code does. What a feature is meant to do arrives later, through `update-agent-context`, from decisions and statements.
-- Each agent case was run once, on the previous version. This version's new pages and pointer rules are covered by the script checks only.
+- This version was run twice by a Claude Code subagent on one small repository. It was not run under Codex, on a large repository or on a repository that already has context; those cases were run once on the previous version.
 - Pointer rules are a Claude Code feature. Codex is routed by the task table in `AGENTS.md`.
 - The skill does not install a CI job. The Stop hook is installed per device by `install.py`, not per repository.
 

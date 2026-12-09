@@ -29,7 +29,7 @@ Open with the scope in one or two lines, then the line that states the commit th
 Checked at revision `3f9c2ab`.
 ~~~
 
-The checker warns when a file the page references changed after that commit. Then, in this order:
+Use the short hash. The checker reads the hash and accepts the line with or without the final period; keep the form the page already uses. It warns when a file the page references was committed after that commit without the page. Then, in this order:
 
 1. **Meaning and intended behavior.** Each rule with the requirement, decision or statement that establishes it.
 2. **Implemented.** What the source does, with entry points as repository-relative paths.
@@ -78,7 +78,7 @@ A row in `security.md`: the concern, the rule, and the path of the code that enf
 
 ## Quality grade
 
-A row in `quality.md`, written by the audit: a link to the module page or the name of the layer, the grade, its gaps and the short commit hash it was graded at. A is intent, implementation and checks agree; B is a gap in checks; C is an open discrepancy; D is not described or not verifiable.
+A row in `quality.md`, written when the context is created and replaced by each audit: a link to the module page or the name of the layer, the grade, its gaps and the short commit hash it was graded at. A is intent, implementation and checks agree; B is a gap in checks; C is an open discrepancy; D is not described or not verifiable.
 
 ## Execution plan
 
@@ -107,7 +107,7 @@ A choice in the decision log that constrains other work also gets its row in `de
 
 ## Backlog item
 
-A row or section in `backlog.md`: permanent ID, outcome wanted, acceptance check, state, evidence and next action. A proposal says it is a proposal. When a tracker owns the work, record its key and only what the tracker lacks.
+A row or section in `backlog.md`: permanent ID, outcome wanted, acceptance check, state, evidence and next action. The state is one of proposal, observed, debt, selected, in progress, implemented with its check not run, or closed. When a tracker owns the work, record its key and only what the tracker lacks.
 
 ## Status checkpoint
 
@@ -127,8 +127,8 @@ A file under `examples/` holding a real request, response or fixture with secret
 
 ## Paths
 
-Write a path in this repository from the repository root, as a link or in a code span, so the checker can verify it. Prefer a stable path plus a searchable symbol over a line number. Write a path in another repository as `<repository>:<path>`.
+Write a path in a code span from the repository root; write a link relative to the page that holds it. The checker verifies both. Prefer a stable path plus a searchable symbol over a line number. Write a path in another repository as `<repository>:<path>`.
 
-A fact copied from a document under `docs/` is written in full, and its paragraph or row ends with `<!-- source: <path of the document> -->`. The checker verifies that path and lists the page when the document changes.
+A fact copied from a document written for people, such as the readme, a contributing guide or a file under `docs/`, is written in full, and its paragraph or row ends with `<!-- source: <path of the document> -->`. The checker verifies that path and lists the page when the document changes.
 
 A pointer rule is `.claude/rules/agent-context-<feature>.md`: a `paths:` list of the feature's directories as globs, and one line naming its module page. The checker fails when a glob matches no file.

@@ -2,7 +2,7 @@
 
 How `create-agent-context`, `update-agent-context` and `audit-agent-context` map to the published guidance on context engineering, harness engineering and skill authoring. Each row names the guidance, the source, and the evidence in this repository: a file, a number or a self-check. Measured on 9 December 2026 with Python 3.15.2 on Windows 11.
 
-Result: 27 of 27 criteria met. One item beyond them is open, listed at the end.
+Result: 27 of 27 criteria met. Seven agent runs on 9 December 2026 exercised the three skills; what stays open is listed at the end.
 
 ## Sources
 
@@ -74,7 +74,7 @@ Added here and absent there: `navigation.md`, `tests.md`, `technical-requirement
 
 | # | Guidance | Source | Evidence here |
 | --- | --- | --- | --- |
-| 21 | Keep the `SKILL.md` body under 500 lines | A-SKILL | 115, 81 and 88 lines |
+| 21 | Keep the `SKILL.md` body under 500 lines | A-SKILL | 123, 85 and 91 lines |
 | 22 | The description says what the skill does and when to use it, in the third person, within 1,024 characters; the skills list has a budget of 8,000 characters | A-SKILL, O-SKILL | 358, 487 and 480 characters, 1,325 together; each opens with what the skill does, then "Use when" |
 | 23 | References one level deep; a long reference file opens with its contents | A-SKILL | `references/records.md`, 134 lines, opens with a contents line |
 | 24 | A fragile step gets a script | A-SKILL, O-SKILL | `scaffold.py` writes in create-only mode: first run 27 created, second run 0 created and 27 kept |
@@ -91,8 +91,22 @@ Added here and absent there: `navigation.md`, `tests.md`, `technical-requirement
 | `python update-agent-context/scripts/test_context_hook.py` | The Stop hook: silent cases, one raise per file version, the reply format, exit code 0 on bad input |
 | `python test_install.py` | Copy, links, hook registration in both tools, second run, removal |
 
+## Agent runs
+
+Anthropic's guidance is to evaluate a skill with the models that will use it, and to iterate on what the runs show. On 9 December 2026 a fresh Claude Code subagent (Sonnet) ran each skill from its `SKILL.md` alone, in a 16-file Python repository. After each round the unclear points the agent listed were fixed in the skill text and the skill was run again.
+
+| Skill | Runs | Outcome of the last run | Unclear points listed per run |
+| --- | --- | --- | --- |
+| `create-agent-context` | 2 | 0 tracked files modified; 3 module pages and 3 pointer rules; `AGENTS.md` 45 lines, 3,008 bytes; checker 0 errors, 0 warnings; no test result invented | 17, then 5 |
+| `update-agent-context` | 2 | 8 of 8 session events routed as the skill prescribes; source untouched; `quality.md` untouched; checker 0 errors, 0 warnings | 15, then 6 |
+| `audit-agent-context` | 3 | 5 of 5 planted defects found; checker 5 errors to 0; both broken rules reported as broken, the lost enforcement as lost; source untouched | 22, then 7, then 7 |
+
+The per-run tables are in each skill's README.
+
 ## Open
 
-- **Agent runs of this version.** Anthropic's guidance is to evaluate a skill with every model that will use it. The agent runs recorded in each README are from 8 December 2026 and predate the audit skill, the Stop hook, the new pages and the pointer rules. Those are covered by the self-checks and by one manual walk through a sample repository, not by a fresh agent following the skill text.
+- **Codex and scale.** The seven runs used Claude Code with Sonnet on one small repository. No run used Codex, another model, a large repository or a repository with an existing context of its own layout; the runs of 8 December 2026 covered those cases for the previous version only.
+- **Judgment varies between runs.** One of three audit runs graded a broken rule as holding before the wording was tightened. A report's rule table should be read, not trusted blindly.
+- **The Stop hook is registered per device.** `python install.py` adds it to the settings of both tools; Codex then needs `/hooks` once to trust it. Until that is done on a device, the update skill starts from its description and from the line in `AGENTS.md` only.
 - **Recurrence is a reminder.** The audit recurs because the checker warns after 30 days. A timer is the user's choice, set with the scheduler of either tool.
 - **Pointer rules are specific to Claude Code.** Codex has no path-scoped rules; its route is the task table.

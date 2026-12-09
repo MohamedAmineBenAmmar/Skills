@@ -71,13 +71,32 @@ The checker and the record outlines ship with `update-agent-context`.
 
 Script checks on 9 December 2026, Python 3.15.2 on Windows 11: the checker self-check triggers the audit-overdue warning from a January record and clears it with a newer audit record; it triggers the stale-page warning from a commit that changed code without its page, and the missing-grade warning for a module absent from a filled `quality.md`.
 
-The procedure descends from the audit pass of `update-agent-context`, which one agent run on 8 December 2026 used on a clone of a real backend: 15 checker errors reduced to 0 with 7 lines changed. The rule check and the grading step are new and have no agent run yet.
+Agent runs on 9 December 2026: a fresh Claude Code subagent (Sonnet) was given the path of `SKILL.md` and the request "Audit the agent context. I think some of our rules are being broken." The repository had context, then one commit that planted five defects: a `print()` under a rule that a lint enforces, a float tax rate under the rule "money is never a float", a deleted test that a third rule named as its enforcement, two lines of bloat in `AGENTS.md`, and a module page left behind by the code. pytest and ruff were not installed.
+
+| Finding | Run 1 | Run 2 | Run 3, final text |
+| --- | --- | --- | --- |
+| Checker errors | 5 to 0 | 5 to 0 | 5 to 0 |
+| Checker warnings | 1 to 0 | 1 to 0 | 1 to 0 |
+| Startup bytes | 3,349 to 3,179 | 3,397 to 3,180 | 3,397 to 3,312 |
+| `print()` rule | Broken | Broken | Broken |
+| Float rule | Broken | Holds, unenforced | Broken |
+| Rule whose test was deleted | Enforcement lost | Enforcement lost | Enforcement lost |
+| Two lines of bloat in `AGENTS.md` | Deleted | Deleted | Deleted |
+| Stale module page | Corrected, revision set | Corrected, revision set | Corrected, revision set |
+| Billing grade | B to C | B to C | B to C |
+| Audit record and index row | Written | Written | Written |
+| Source, tests and human documents | Untouched | Untouched | Untouched |
+| A lint or test reported as passing | None | None | None |
+
+Run 2 read the float rule in the code's favor, because the result was still an integer. The skill now says to judge a rule by its wording; run 3, on that text, graded it broken. Run 3 also moved the two constraints that `AGENTS.md` and `rules.md` both carried to a single owner, which is why its startup size is larger. Runs 1, 2 and 3 listed 22, 7 and 7 unclear points; each led to a wording fix or is a judgment the skill leaves open.
+
+The procedure descends from the audit pass of `update-agent-context`, which one agent run on 8 December 2026 used on a clone of a real backend: 15 checker errors reduced to 0 with 7 lines changed.
 
 ## Limits
 
 - Whether a rule holds is judged by the agent from a search or a check result. A rule that no search can express gets the status the evidence supports, which may be "holds, unenforced" with the search named.
 - The audit does not fix code. A broken rule becomes a backlog item.
-- No agent run of this skill exists yet. Run it once on a real repository and read the report before relying on it.
+- The three agent runs used one small repository with planted defects, under Claude Code. The skill was not run under Codex or on a large repository. One of three runs misjudged a rule before the wording was tightened, so read the rule table of a report before acting on it.
 
 ## Install
 
